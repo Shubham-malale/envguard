@@ -5,7 +5,7 @@
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
 
-[PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [VS Code download](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
+[Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [VS Code download](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
 
 ## Try three deployment checks
 
@@ -102,6 +102,19 @@ See [the working schema](https://github.com/Shubham-malale/envguard/blob/main/ex
 - Booleans accept true/false, yes/no and 1/0 without case sensitivity.
 - URLs require HTTP or HTTPS and a hostname. Checks are syntactic only.
 - Unknown fields and duplicate JSON names are errors, even for absent settings.
+
+## GitHub Action
+
+After checkout and Python 3.10+ setup, add this step to a job. Replace the paths with your own sanitized example and schema. The action uses its bundled CLI, so no pip install is required.
+
+~~~yaml
+- uses: Shubham-malale/envguard@4a938494e2a008ae20eb8252ccabfcfc523b0947
+  with:
+    file: examples/demo.env
+    reference: examples/schema.json
+~~~
+
+The action defaults to strict validation. Set mode to diff for a key-only comparison against an example file. Set fail-on-extra to 'false' to allow additional keys. Both paths must resolve to regular files within the checkout. See the [full workflow](https://shubham-malale.github.io/envguard/#ci) and [matrix results](https://github.com/Shubham-malale/envguard/actions/runs/50460323393).
 
 ## CI contract
 
