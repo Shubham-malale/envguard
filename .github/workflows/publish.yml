@@ -10,17 +10,18 @@ jobs:
       actions: read
       id-token: write
     steps:
-      - name: Fetch verified packages from d2a0cf9
+      - name: Fetch verified packages from b7229f7
         uses: actions/download-artifact@v5
         with:
-          artifact-ids: '17297527559'
-          run-id: '50458286929'
+          artifact-ids: '17298526259'
+          run-id: '50459361393'
           github-token: ${{ github.token }}
           merge-multiple: true
           path: verified
       - name: Select only the tested Python distributions
         run: |
           mkdir dist
-          cp verified/dist/envguard_cli-0.3.0-py3-none-any.whl dist/
-          cp verified/dist/envguard_cli-0.3.0.tar.gz dist/
+          cp verified/dist/envguard_dotenv_check-0.3.0-py3-none-any.whl dist/
+          cp verified/dist/envguard_dotenv_check-0.3.0.tar.gz dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
