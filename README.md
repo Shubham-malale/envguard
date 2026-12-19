@@ -1,9 +1,29 @@
-# EnvGuard 0.3.0
+# EnvGuard
 
 [![Tests](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml)
-[MIT license](https://github.com/Shubham-malale/envguard/blob/main/LICENSE) · [Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) · [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md)
+[MIT license](https://github.com/Shubham-malale/envguard/blob/main/LICENSE) | [Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md)
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
+
+[PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [VS Code download](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
+
+## Try three deployment checks
+
+From a source checkout on Python 3.10+, run the following. The demo uses temporary files and the bundled sample schema. It never opens your own .env file or contacts a service.
+
+~~~sh
+git clone https://github.com/Shubham-malale/envguard.git
+cd envguard
+python test_demo.py
+~~~
+
+| Configuration | CLI exit | What the demo verifies |
+| --- | --- | --- |
+| Valid sample | 0 | JSON reports success |
+| Port 70000 and an extra key | 1 | Both problems appear without printing the sample secret |
+| Duplicate PORT under strict mode | 2 | Parsing stops at line 2 |
+
+All three tests should pass. The demo checks both expected failures as well as success. [Read the test cases](https://github.com/Shubham-malale/envguard/blob/main/test_demo.py).
 
 ## Install the CLI
 
@@ -32,7 +52,7 @@ For a concrete deployment policy, the [example schema](https://github.com/Shubha
 
 ## VS Code extension
 
-Download the envguard-packages artifact from a successful [Actions run](https://github.com/Shubham-malale/envguard/actions). Extract it, then choose **Extensions → Install from VSIX** and select envguard-local-checks.vsix. Open examples/demo.env and add a second PORT line. The Problems panel points to the first definition. Remove the duplicate to clear the diagnostic.
+Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/SHA256SUMS.txt). In VS Code choose **Extensions > Install from VSIX** and select the file. Open examples/demo.env and add a second PORT line. The Problems panel points to the first definition. Remove the duplicate to clear the diagnostic.
 
 The extension checks syntax and duplicate keys locally in .env, .env.* and *.env files, excluding JSON. Run **EnvGuard: Check Active Dotenv File** for a count. Use the Python CLI for schema validation. No shell commands, telemetry or network requests are needed by the extension.
 
@@ -48,7 +68,7 @@ python -m envguard validate --env examples/demo.env --schema examples/schema.jso
 ```
 
 Install with `python -m pip install .` for the `envguard` command.
-For an offline install, use the wheel from the same CI artifact in a clean virtual environment.
+For an offline install, use the wheel from the GitHub release in a clean virtual environment.
 
 ## Add checks to a project
 
