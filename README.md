@@ -1,9 +1,21 @@
 # EnvGuard 0.3.0
 
 [![Tests](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml)
-[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[MIT license](https://github.com/Shubham-malale/envguard/blob/main/LICENSE) · [Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) · [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md)
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
+
+## Install the CLI
+
+Use a fresh virtual environment with Python 3.10 or later to avoid conflicts with other packages using the envguard command.
+
+~~~sh
+python -m pip install envguard-dotenv-check==0.3.0
+envguard --version
+envguard --help
+~~~
+
+For the sample files below, open the [source repository](https://github.com/Shubham-malale/envguard).
 
 ## From a sample file to a deployment check
 
@@ -16,7 +28,7 @@ python -m envguard validate --env examples/demo.env --schema demo.schema.json --
 
 Inference identifies an integer port, boolean debug flag and HTTP(S) URL. It treats 0, 1, zero-padded IDs and long numbers conservatively as strings. Check inferred types and required fields before adoption. Without --infer, all generated rules use strings. Neither mode copies example values into the schema.
 
-For a concrete deployment policy, the [example schema](examples/schema.json) also limits ports to 1–65535 and MODE to dev, test or prod. Try PORT=70000 in a scratch copy and validate it against that schema. The check exits with 1 and identifies PORT without printing its value.
+For a concrete deployment policy, the [example schema](https://github.com/Shubham-malale/envguard/blob/main/examples/schema.json) also limits ports to 1–65535 and MODE to dev, test or prod. Try PORT=70000 in a scratch copy and validate it against that schema. The check exits with 1 and identifies PORT without printing its value.
 
 ## VS Code extension
 
@@ -55,7 +67,7 @@ All commands accept `--strict` to reject duplicate dotenv keys (otherwise last w
 
 ## Schema reference
 
-See [the working schema](examples/schema.json) and [sample environment](examples/demo.env).
+See [the working schema](https://github.com/Shubham-malale/envguard/blob/main/examples/schema.json) and [sample environment](https://github.com/Shubham-malale/envguard/blob/main/examples/demo.env).
 
 ```json
 {
@@ -75,7 +87,7 @@ See [the working schema](examples/schema.json) and [sample environment](examples
 
 Exit 0 means success, 1 means a failed check, 2 means invalid usage, input or execution error.
 Argument parsing errors use standard argparse output. Reports can contain paths and key names.
-Keep secrets out of both. Use dummy files for pull requests. See [CI](.github/workflows/tests.yml).
+Keep secrets out of both. Use dummy files for pull requests. See [CI](https://github.com/Shubham-malale/envguard/blob/main/.github/workflows/tests.yml).
 
 ## Format and migration from 0.1
 
@@ -85,5 +97,5 @@ No shell expansion, export prefixes, escape processing or multiline values.
 Key names must now match `[A-Za-z_][A-Za-z0-9_.-]*`.
 Check existing names before upgrading. Forced generation replaces the destination file, so use a dedicated schema path.
 
-Run `python -m unittest discover -v` to test changes. See [contributing](CONTRIBUTING.md).
+Run `python -m unittest discover -v` to test changes. See [contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md).
 
