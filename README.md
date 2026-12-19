@@ -2,6 +2,8 @@
 
 A lightweight, zero-dependency Python CLI tool to validate `.env` files against a JSON schema or compare them with `.env.example` in local development and CI pipelines.
 
+**Status:** Early Gemini-generated project. The initial upload has not been independently tested. Review the code and use dummy data before using real secrets.
+
 ## Features
 
 - **Schema Validation:** Check required keys and types (`string`, `int`, `bool`, `url`).
