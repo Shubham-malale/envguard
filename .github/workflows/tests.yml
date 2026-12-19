@@ -19,4 +19,37 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -v
       - run: envguard validate --env examples/demo.env --schema examples/schema.json --strict --fail-on-extra --json
-
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test editor diagnostics and build VSIX
+        run: |
+          npm test
+          npx --yes @vscode/vsce@3 package --no-dependencies --out envguard-local-checks.vsix
+      - name: Build and verify Python distributions
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          envguard --version
+          envguard init --strict --infer --example "$GITHUB_WORKSPACE/examples/demo.env"
+          envguard validate --strict --fail-on-extra --env "$GITHUB_WORKSPACE/examples/demo.env"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: envguard-packages
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            envguard-local-checks.vsix
+          if-no-files-found: error
