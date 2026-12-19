@@ -16,6 +16,17 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
+      - name: Exercise the bundled action before installing the CLI
+        uses: ./
+        with:
+          file: examples/demo.env
+          reference: examples/schema.json
+      - name: Compare example keys
+        uses: ./
+        with:
+          mode: diff
+          file: examples/demo.env
+          reference: examples/demo.env
       - run: python -m pip install .
       - run: python -m unittest discover -v
       - run: envguard validate --env examples/demo.env --schema examples/schema.json --strict --fail-on-extra --json
