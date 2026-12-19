@@ -1,0 +1,26 @@
+name: Publish EnvGuard 0.3.0 to PyPI
+on: workflow_dispatch
+permissions: {}
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Shubham-malale/envguard'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - name: Fetch verified packages from d2a0cf9
+        uses: actions/download-artifact@v5
+        with:
+          artifact-ids: '17297527559'
+          run-id: '50458286929'
+          github-token: ${{ github.token }}
+          merge-multiple: true
+          path: verified
+      - name: Select only the tested Python distributions
+        run: |
+          mkdir dist
+          cp verified/dist/envguard_cli-0.3.0-py3-none-any.whl dist/
+          cp verified/dist/envguard_cli-0.3.0.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
