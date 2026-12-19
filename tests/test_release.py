@@ -82,3 +82,24 @@ class ReleaseTests(unittest.TestCase):
     def test_bad_url(self):
         for value in ["https://a b", "https://example.org:"]:
             self.assertTrue(validate_against_schema({"A": value}, {"A": {"type": "url"}}))
+
+    def test_infer_is_opt_in(self):
+        args = ("init", "--example", self.env, "--output", self.schema, "--force")
+        self.check(0, *args)
+        self.assertEqual(json.loads(self.schema.read_text())["PORT"]["type"], "string")
+        self.check(0, *args, "--infer")
+        self.assertEqual(json.loads(self.schema.read_text())["PORT"]["type"], "int")
+        self.assertNotIn("private_marker", self.schema.read_text())
+
+    def test_conservative_inference(self):
+        from envguard.cli import infer_type
+        for value in ["", "0", "1", "000123", "9" * 20, "http://", "3.14", "a=b"]:
+            self.assertEqual(infer_type(value), "string")
+        self.assertEqual(infer_type("TRUE"), "bool")
+        self.assertEqual(infer_type("-42"), "int")
+        self.assertEqual(infer_type("https://example.org"), "url")
+
+    def test_inferred_schema_round_trip(self):
+        self.env.write_text("MODE=test\nDEBUG=false\nURL=https://example.org\nPORT=8000")
+        self.check(0, "init", "--example", self.env, "--output", self.schema, "--force", "--infer")
+        self.validate(0, "--strict", "--fail-on-extra")
