@@ -1,7 +1,29 @@
-# EnvGuard
+# EnvGuard 0.3.0
 
-Catch missing settings, invalid ports and configuration drift before deployment.
-Python 3.10+ · MIT · No runtime dependencies
+[![Tests](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml)
+[MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+**Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
+
+## From a sample file to a deployment check
+
+Use Python 3.10+ in a fresh virtual environment. From this repository run the following with dummy data. The first command creates a new schema and refuses to replace an existing one.
+
+~~~sh
+python -m envguard init --example examples/demo.env --output demo.schema.json --infer --strict
+python -m envguard validate --env examples/demo.env --schema demo.schema.json --fail-on-extra --json
+~~~
+
+Inference identifies an integer port, boolean debug flag and HTTP(S) URL. It treats 0, 1, zero-padded IDs and long numbers conservatively as strings. Check inferred types and required fields before adoption. Without --infer, all generated rules use strings. Neither mode copies example values into the schema.
+
+For a concrete deployment policy, the [example schema](examples/schema.json) also limits ports to 1–65535 and MODE to dev, test or prod. Try PORT=70000 in a scratch copy and validate it against that schema. The check exits with 1 and identifies PORT without printing its value.
+
+## VS Code extension
+
+Download the envguard-packages artifact from a successful [Actions run](https://github.com/Shubham-malale/envguard/actions). Extract it, then choose **Extensions → Install from VSIX** and select envguard-local-checks.vsix. Open examples/demo.env and add a second PORT line. The Problems panel points to the first definition. Remove the duplicate to clear the diagnostic.
+
+The extension checks syntax and duplicate keys locally in .env, .env.* and *.env files, excluding JSON. Run **EnvGuard: Check Active Dotenv File** for a count. Use the Python CLI for schema validation. No shell commands, telemetry or network requests are needed by the extension.
+
 
 ## Try it in a checkout
 
@@ -14,7 +36,7 @@ python -m envguard validate --env examples/demo.env --schema examples/schema.jso
 ```
 
 Install with `python -m pip install .` for the `envguard` command.
-The standalone archive also works with `python envguard.pyz --help`.
+For an offline install, use the wheel from the same CI artifact in a clean virtual environment.
 
 ## Add checks to a project
 
@@ -64,3 +86,4 @@ Key names must now match `[A-Za-z_][A-Za-z0-9_.-]*`.
 Check existing names before upgrading. Forced generation replaces the destination file, so use a dedicated schema path.
 
 Run `python -m unittest discover -v` to test changes. See [contributing](CONTRIBUTING.md).
+
