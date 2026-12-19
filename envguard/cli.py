@@ -2,8 +2,22 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 from urllib.parse import urlparse
+
+SUPPORTED_TYPES = frozenset({"string", "int", "bool", "url"})
+
+
+class EnvGuardError(Exception):
+    """Controlled error whose message never includes raw .env values, lines, or schema values."""
+
+
+class EnvGuardFileNotFoundError(EnvGuardError, FileNotFoundError):
+    """Controlled missing-file error compatible with FileNotFoundError."""
+
+
+class EnvGuardValueError(EnvGuardError, ValueError):
+    """Controlled syntax/validation error compatible with ValueError."""
 
 
 def parse_env_file(path: Path) -> Dict[str, str]:
@@ -13,30 +27,95 @@ def parse_env_file(path: Path) -> Dict[str, str]:
     to avoid leaking sensitive data into logs.
     """
     if not path.exists():
-        raise FileNotFoundError(f"File not found: {path}")
+        raise EnvGuardFileNotFoundError(f"File not found: {path}")
+
+    try:
+        content = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise EnvGuardError(f"Could not read {path} as UTF-8 text") from exc
+    except OSError as exc:
+        raise EnvGuardError(f"Could not read file: {path}") from exc
 
     values: Dict[str, str] = {}
-    for line_no, raw_line in enumerate(
-        path.read_text(encoding="utf-8").splitlines(), start=1
-    ):
+    for line_no, raw_line in enumerate(content.splitlines(), start=1):
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
         if "=" not in line:
-            raise ValueError(f"Invalid syntax in {path} at line {line_no}: missing '='")
+            raise EnvGuardValueError(
+                f"Invalid syntax in {path} at line {line_no}: missing '='"
+            )
         key, val = line.split("=", 1)
         key = key.strip()
-        val = val.strip().strip('"').strip("'")
+        val = val.strip()
+        if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
+            val = val[1:-1]
         if not key:
-            raise ValueError(f"Empty key in {path} at line {line_no}")
+            raise EnvGuardValueError(f"Empty key in {path} at line {line_no}")
         values[key] = val
     return values
+
+
+def validate_schema_structure(schema: Any) -> Dict[str, dict]:
+    """Validate that a parsed JSON schema has the expected structure and supported types."""
+    if not isinstance(schema, dict):
+        raise EnvGuardError("Invalid schema: top-level JSON value must be an object")
+
+    validated: Dict[str, dict] = {}
+    for key, rules in schema.items():
+        if not isinstance(key, str) or not key.strip():
+            raise EnvGuardError("Invalid schema: all keys must be non-empty strings")
+        if not isinstance(rules, dict):
+            raise EnvGuardError(
+                f"Invalid schema for key '{key}': rule must be a JSON object"
+            )
+        if "required" in rules and not isinstance(rules["required"], bool):
+            raise EnvGuardError(
+                f"Invalid schema for key '{key}': 'required' must be a boolean"
+            )
+        if "type" in rules:
+            if not isinstance(rules["type"], str):
+                raise EnvGuardError(
+                    f"Invalid schema for key '{key}': 'type' must be a string"
+                )
+            if rules["type"] not in SUPPORTED_TYPES:
+                raise EnvGuardError(
+                    f"Invalid schema for key '{key}': unsupported 'type' value"
+                )
+        validated[key] = rules
+
+    return validated
+
+
+def load_schema_file(schema_path: Path) -> Dict[str, dict]:
+    """Read and validate a JSON schema file without leaking file contents."""
+    if not schema_path.exists():
+        raise EnvGuardFileNotFoundError(f"Schema file not found: {schema_path}")
+
+    try:
+        raw_text = schema_path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise EnvGuardError(
+            f"Could not read schema file {schema_path} as UTF-8 text"
+        ) from exc
+    except OSError as exc:
+        raise EnvGuardError(f"Could not read schema file: {schema_path}") from exc
+
+    try:
+        parsed = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise EnvGuardError(
+            f"Invalid JSON in schema file {schema_path} "
+            f"at line {exc.lineno}, column {exc.colno}"
+        ) from exc
+
+    return validate_schema_structure(parsed)
 
 
 def validate_type(key: str, value: str, expected_type: str) -> str | None:
     """Return an error message if value does not match expected_type.
 
-    Raw values are never included in error messages to prevent secret leakage.
+    Raw values and unsupported schema type strings are never included in error messages.
     """
     if expected_type == "string":
         return None
@@ -53,20 +132,26 @@ def validate_type(key: str, value: str, expected_type: str) -> str | None:
     if expected_type == "url":
         try:
             parsed = urlparse(value)
+            port = parsed.port
         except ValueError:
             return f"Key '{key}' must be a valid http/https URL"
-        if parsed.scheme in {"http", "https"} and parsed.netloc:
+        if (
+            parsed.scheme in {"http", "https"}
+            and bool(parsed.hostname)
+            and (port is None or 1 <= port <= 65535)
+        ):
             return None
         return f"Key '{key}' must be a valid http/https URL"
-    return f"Unknown type '{expected_type}' in schema for key '{key}'"
+    return f"Unsupported type in schema for key '{key}'"
 
 
 def validate_against_schema(
     env_data: Dict[str, str], schema: Dict[str, dict]
 ) -> List[str]:
     """Validate parsed .env dictionary against a JSON schema."""
+    validated_schema = validate_schema_structure(schema)
     errors: List[str] = []
-    for key, rules in schema.items():
+    for key, rules in validated_schema.items():
         required = rules.get("required", False)
         expected_type = rules.get("type", "string")
 
@@ -93,12 +178,7 @@ def diff_env_files(
 
 def cmd_validate(args: argparse.Namespace) -> int:
     env_data = parse_env_file(Path(args.env))
-    schema_path = Path(args.schema)
-    if not schema_path.exists():
-        print(f"Error: Schema file not found: {schema_path}", file=sys.stderr)
-        return 2
-
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    schema = load_schema_file(Path(args.schema))
     errors = validate_against_schema(env_data, schema)
     if errors:
         print("Validation failed:", file=sys.stderr)
@@ -138,7 +218,10 @@ def cmd_init(args: argparse.Namespace) -> int:
         for key in sorted(example_data.keys())
     }
     output_path = Path(args.output)
-    output_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8")
+    try:
+        output_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise EnvGuardError(f"Could not write schema file: {output_path}") from exc
     print(f"Generated schema at {output_path} with {len(schema)} keys.")
     return 0
 
@@ -187,8 +270,11 @@ def main(argv: List[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+    except EnvGuardError as exc:
         print(f"Error: {exc}", file=sys.stderr)
+        return 2
+    except Exception:
+        print("Error: Unexpected error occurred", file=sys.stderr)
         return 2
 
 
