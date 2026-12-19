@@ -69,6 +69,8 @@ def validate_schema_structure(schema: Any) -> Dict[str, dict]:
             raise EnvGuardError(
                 f"Invalid schema for key '{key}': rule must be a JSON object"
             )
+        if set(rules) - {"required", "type"}:
+            raise EnvGuardError("Invalid schema: unsupported rule field")
         if "required" in rules and not isinstance(rules["required"], bool):
             raise EnvGuardError(
                 f"Invalid schema for key '{key}': 'required' must be a boolean"
