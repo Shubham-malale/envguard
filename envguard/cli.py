@@ -268,10 +268,21 @@ def cmd_diff(args: argparse.Namespace) -> int:
     return code
 
 
+def infer_type(value: str) -> str:
+    """Infer only unambiguous syntax. Never store the example value."""
+    if value.lower() in {"yes", "no", "true", "false"}:
+        return "bool"
+    if re.fullmatch(r"-?[1-9][0-9]*", value) and value != "1" and len(value) <= 18:
+        return "int"
+    if value.lower().startswith(("http://", "https://")) and not validate_type("URL", value, "url"):
+        return "url"
+    return "string"
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     example_data = parse_env_file(Path(args.example), strict=args.strict)
     schema = {
-        key: {"required": True, "type": "string"}
+        key: {"required": True, "type": infer_type(example_data[key]) if args.infer else "string"}
         for key in sorted(example_data.keys())
     }
     output_path = Path(args.output)
@@ -340,6 +351,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_init.set_defaults(func=cmd_init)
 
+    p_init.add_argument("--infer", action="store_true",
+                        help="Infer types from sample values without copying them")
     p_init.add_argument("--force", action="store_true", help="Overwrite an existing output file")
     for subparser in (p_validate, p_diff):
         subparser.add_argument("--fail-on-extra", action="store_true",
