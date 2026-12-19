@@ -1,0 +1,30 @@
+name: EnvGuard dotenv validation
+description: Check a dotenv file against a schema or example using the bundled Python CLI.
+author: Shubham Malale
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  file:
+    description: Workspace-relative dotenv file
+    default: '.env'
+  mode:
+    description: validate or diff
+    default: validate
+  reference:
+    description: Workspace-relative schema or example (defaults to .env.schema.json or .env.example)
+    default: ''
+  fail-on-extra:
+    description: Reject keys absent from the reference
+    default: 'true'
+runs:
+  using: composite
+  steps:
+    - name: Check configuration
+      shell: bash
+      env:
+        EG_FILE: ${{ inputs.file }}
+        EG_REFERENCE: ${{ inputs.reference }}
+        EG_MODE: ${{ inputs.mode }}
+        EG_EXTRA: ${{ inputs.fail-on-extra }}
+      run: python -I "$GITHUB_ACTION_PATH/action_runner.py"
