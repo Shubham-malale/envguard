@@ -1,0 +1,6 @@
+{
+  "PORT": {"type": "int", "required": true, "min": 1, "max": 65535},
+  "MODE": {"required": true, "enum": ["dev", "test", "prod"]},
+  "DEBUG": {"type": "bool"},
+  "API_URL": {"type": "url", "required": true}
+}
