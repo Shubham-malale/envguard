@@ -1,11 +1,21 @@
 import argparse
 import json
+import re
 import sys
+from tempfile import NamedTemporaryFile
+
+if __package__:
+    from . import __version__
+else:
+    from __init__ import __version__
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 from urllib.parse import urlparse
 
 SUPPORTED_TYPES = frozenset({"string", "int", "bool", "url"})
+
+
+KEY = re.compile(r"[a-zA-Z_][a-zA-Z0-9_.-]*")
 
 
 class EnvGuardError(Exception):
@@ -20,7 +30,7 @@ class EnvGuardValueError(EnvGuardError, ValueError):
     """Controlled syntax/validation error compatible with ValueError."""
 
 
-def parse_env_file(path: Path) -> Dict[str, str]:
+def parse_env_file(path: Path, *, strict: bool = False) -> Dict[str, str]:
     """Parse a standard .env file into a key-value dictionary.
 
     Error messages intentionally omit raw source lines and values
@@ -52,6 +62,10 @@ def parse_env_file(path: Path) -> Dict[str, str]:
             val = val[1:-1]
         if not key:
             raise EnvGuardValueError(f"Empty key in {path} at line {line_no}")
+        if not KEY.fullmatch(key):
+            raise EnvGuardValueError(f"Invalid key in {path} at line {line_no}")
+        if strict and key in values:
+            raise EnvGuardValueError(f"Duplicate key in {path} at line {line_no}")
         values[key] = val
     return values
 
@@ -63,13 +77,13 @@ def validate_schema_structure(schema: Any) -> Dict[str, dict]:
 
     validated: Dict[str, dict] = {}
     for key, rules in schema.items():
-        if not isinstance(key, str) or not key.strip():
-            raise EnvGuardError("Invalid schema: all keys must be non-empty strings")
+        if not isinstance(key, str) or not KEY.fullmatch(key):
+            raise EnvGuardError("Invalid schema: invalid key name")
         if not isinstance(rules, dict):
             raise EnvGuardError(
                 f"Invalid schema for key '{key}': rule must be a JSON object"
             )
-        if set(rules) - {"required", "type"}:
+        if set(rules) - {"required", "type", "min", "max", "enum"}:
             raise EnvGuardError("Invalid schema: unsupported rule field")
         if "required" in rules and not isinstance(rules["required"], bool):
             raise EnvGuardError(
@@ -84,9 +98,29 @@ def validate_schema_structure(schema: Any) -> Dict[str, dict]:
                 raise EnvGuardError(
                     f"Invalid schema for key '{key}': unsupported 'type' value"
                 )
+        for bound in ("min", "max"):
+            if bound in rules and (rules.get("type") != "int" or type(rules[bound]) is not int):
+                raise EnvGuardError(f"Invalid integer bound for key '{key}'")
+        if "min" in rules and "max" in rules and rules["min"] > rules["max"]:
+            raise EnvGuardError(f"Invalid range for key '{key}'")
+        if "enum" in rules:
+            choices = rules["enum"]
+            if (not isinstance(choices, list) or not choices
+                    or any(not isinstance(v, str) or not v for v in choices)
+                    or rules.get("type", "string") != "string"):
+                raise EnvGuardError(f"Invalid string enum for key '{key}'")
         validated[key] = rules
 
     return validated
+
+
+def _unique_fields(pairs):
+    result = {}
+    for name, value in pairs:
+        if name in result:
+            raise EnvGuardError("Invalid schema: duplicate JSON field")
+        result[name] = value
+    return result
 
 
 def load_schema_file(schema_path: Path) -> Dict[str, dict]:
@@ -104,7 +138,7 @@ def load_schema_file(schema_path: Path) -> Dict[str, dict]:
         raise EnvGuardError(f"Could not read schema file: {schema_path}") from exc
 
     try:
-        parsed = json.loads(raw_text)
+        parsed = json.loads(raw_text, object_pairs_hook=_unique_fields)
     except json.JSONDecodeError as exc:
         raise EnvGuardError(
             f"Invalid JSON in schema file {schema_path} "
@@ -140,6 +174,8 @@ def validate_type(key: str, value: str, expected_type: str) -> str | None:
         if (
             parsed.scheme in {"http", "https"}
             and bool(parsed.hostname)
+            and not parsed.netloc.endswith(":")
+            and not any(c.isspace() or ord(c) < 32 or c == chr(92) for c in value)
             and (port is None or 1 <= port <= 65535)
         ):
             return None
@@ -165,6 +201,13 @@ def validate_against_schema(
         type_error = validate_type(key, env_data[key], expected_type)
         if type_error:
             errors.append(type_error)
+            continue
+        if expected_type == "int":
+            number = int(env_data[key])
+            if not rules.get("min", number) <= number <= rules.get("max", number):
+                errors.append(f"Key '{key}' is outside the permitted range")
+        if "enum" in rules and env_data[key] not in rules["enum"]:
+            errors.append(f"Key '{key}' is not an allowed choice")
 
     return errors
 
@@ -178,10 +221,19 @@ def diff_env_files(
     return sorted(example_keys - env_keys), sorted(env_keys - example_keys)
 
 
+def report(args, code, **details):
+    print(json.dumps({"command": args.command, "ok": code == 0, "exit_code": code, **details}))
+    return code
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
-    env_data = parse_env_file(Path(args.env))
+    env_data = parse_env_file(Path(args.env), strict=args.strict)
     schema = load_schema_file(Path(args.schema))
     errors = validate_against_schema(env_data, schema)
+    if args.fail_on_extra:
+        errors.extend(f"Unexpected key: '{k}'" for k in sorted(env_data.keys() - schema.keys()))
+    if args.json:
+        return report(args, int(bool(errors)), errors=errors)
     if errors:
         print("Validation failed:", file=sys.stderr)
         for err in errors:
@@ -193,10 +245,13 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
-    env_data = parse_env_file(Path(args.env))
-    example_data = parse_env_file(Path(args.example))
+    env_data = parse_env_file(Path(args.env), strict=args.strict)
+    example_data = parse_env_file(Path(args.example), strict=args.strict)
     missing, extra = diff_env_files(env_data, example_data)
 
+    code = int(bool(missing or (args.fail_on_extra and extra)))
+    if args.json:
+        return report(args, code, missing=missing, extra=extra)
     if not missing and not extra:
         print(f"OK: {args.env} and {args.example} have identical keys.")
         return 0
@@ -210,20 +265,40 @@ def cmd_diff(args: argparse.Namespace) -> int:
         for key in extra:
             print(f"  + {key}")
 
-    return 1 if missing else 0
+    return code
 
 
 def cmd_init(args: argparse.Namespace) -> int:
-    example_data = parse_env_file(Path(args.example))
+    example_data = parse_env_file(Path(args.example), strict=args.strict)
     schema = {
         key: {"required": True, "type": "string"}
         for key in sorted(example_data.keys())
     }
     output_path = Path(args.output)
     try:
-        output_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8")
+        data = json.dumps(schema, indent=2) + "\n"
+        if args.force:
+            if output_path.is_symlink() or (
+                output_path.exists() and output_path.samefile(args.example)
+            ):
+                raise EnvGuardError("Refusing to replace input file or symlink")
+            with NamedTemporaryFile(dir=output_path.parent, mode="w", encoding="utf-8",
+                                    delete=False) as output:
+                temporary = Path(output.name)
+            try:
+                temporary.write_text(data, encoding="utf-8")
+                temporary.replace(output_path)
+            finally:
+                temporary.unlink(missing_ok=True)
+        else:
+            with output_path.open("x", encoding="utf-8") as output:
+                output.write(data)
+    except FileExistsError as exc:
+        raise EnvGuardError(f"Output file already exists: {output_path}; use --force to overwrite") from exc
     except OSError as exc:
         raise EnvGuardError(f"Could not write schema file: {output_path}") from exc
+    if args.json:
+        return report(args, 0, key_count=len(schema))
     print(f"Generated schema at {output_path} with {len(schema)} keys.")
     return 0
 
@@ -233,6 +308,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="envguard",
         description="Validate .env files against a schema or .env.example.",
     )
+    parser.add_argument("--version", action="version", version=f"envguard {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     p_validate = subparsers.add_parser(
@@ -264,6 +340,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_init.set_defaults(func=cmd_init)
 
+    p_init.add_argument("--force", action="store_true", help="Overwrite an existing output file")
+    for subparser in (p_validate, p_diff):
+        subparser.add_argument("--fail-on-extra", action="store_true",
+                               help="Fail on unexpected keys")
+    for subparser in (p_validate, p_diff, p_init):
+        subparser.add_argument("--json", action="store_true", help="Emit one JSON report")
+        subparser.add_argument("--strict", action="store_true", help="Reject duplicate keys")
     return parser
 
 
@@ -273,12 +356,17 @@ def main(argv: List[str] | None = None) -> int:
     try:
         return args.func(args)
     except EnvGuardError as exc:
+        if args.json:
+            return report(args, 2, errors=[str(exc)])
         print(f"Error: {exc}", file=sys.stderr)
         return 2
     except Exception:
+        if args.json:
+            return report(args, 2, errors=["Unexpected error occurred"])
         print("Error: Unexpected error occurred", file=sys.stderr)
         return 2
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
