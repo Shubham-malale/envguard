@@ -5,6 +5,10 @@ All notable changes to EnvGuard are documented in this file.
 ## [Unreleased]
 
 - Added `envguard_matrix.py` for checking multiple fixtures in one run (source add-on; see `MATRIX.md`).
+- Added `.pre-commit-hooks.yaml` (`envguard-validate`, `envguard-diff`), `AGENTS.md`, and `.github/dependabot.yml`.
+- Enforced strict ASCII decimal digits for `int` validation and preserved readable schema permissions during `init --force`.
+- Improved VS Code diagnostics to highlight the full key or malformed line span (`issueRange`).
+- Added `python`/`python3` fallback in `action.yml` and upgraded `.github/workflows/publish.yml` to build and verify distributions cleanly from `main`.
 - Added Contributor Covenant Code of Conduct, Changelog, and structured GitHub Issue Forms.
 - Aligned README GitHub Action example commit SHA to `v0.3.1`.
 

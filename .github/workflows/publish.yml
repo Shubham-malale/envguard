@@ -1,5 +1,10 @@
-name: Publish EnvGuard 0.3.0 to PyPI
-on: workflow_dispatch
+name: Publish EnvGuard to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_version:
+        description: Version matching pyproject.toml (e.g. 0.3.1)
+        required: true
 permissions: {}
 jobs:
   publish:
@@ -7,21 +12,25 @@ jobs:
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
-      actions: read
       id-token: write
     steps:
-      - name: Fetch verified packages from b7229f7
-        uses: actions/download-artifact@v5
+      - uses: actions/checkout@v6
         with:
-          artifact-ids: '17298526259'
-          run-id: '50459361393'
-          github-token: ${{ github.token }}
-          merge-multiple: true
-          path: verified
-      - name: Select only the tested Python distributions
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify version matches pyproject.toml
+        env:
+          CONFIRM_VERSION: ${{ inputs.confirm_version }}
         run: |
-          mkdir dist
-          cp verified/dist/envguard_dotenv_check-0.3.0-py3-none-any.whl dist/
-          cp verified/dist/envguard_dotenv_check-0.3.0.tar.gz dist/
+          python -c "import os, tomllib; data = tomllib.load(open('pyproject.toml', 'rb')); actual = data['project']['version']; expected = os.environ['CONFIRM_VERSION']; assert actual == expected, f'{actual} != {expected}'"
+      - name: Build and verify distributions
+        run: |
+          python -m pip install --upgrade build twine
+          python -m unittest discover -v
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install --no-deps dist/*.whl
+          (cd "$RUNNER_TEMP" && envguard --version)
       - uses: pypa/gh-action-pypi-publish@release/v1
-

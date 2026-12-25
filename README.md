@@ -7,7 +7,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Shubham-malale/envguard/blob/main/LICENSE)
 
-[Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/envguard/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/envguard/blob/main/CODE_OF_CONDUCT.md)
+[Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/envguard/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/envguard/blob/main/CODE_OF_CONDUCT.md) | [AGENTS.md](https://github.com/Shubham-malale/envguard/blob/main/AGENTS.md)
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
 
