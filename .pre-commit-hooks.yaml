@@ -1,0 +1,14 @@
+- id: envguard-validate
+  name: EnvGuard validate
+  description: Validate a dotenv file against a JSON schema without printing values.
+  entry: envguard validate
+  language: python
+  pass_filenames: false
+  always_run: true
+- id: envguard-diff
+  name: EnvGuard diff
+  description: Compare keys between a dotenv file and .env.example without printing values.
+  entry: envguard diff
+  language: python
+  pass_filenames: false
+  always_run: true

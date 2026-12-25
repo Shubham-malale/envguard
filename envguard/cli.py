@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import re
 import sys
 from tempfile import NamedTemporaryFile
@@ -156,11 +157,13 @@ def validate_type(key: str, value: str, expected_type: str) -> str | None:
     if expected_type == "string":
         return None
     if expected_type == "int":
-        try:
-            int(value)
-            return None
-        except ValueError:
-            return f"Key '{key}' must be an integer"
+        if re.fullmatch(r"[+-]?[0-9]+", value):
+            try:
+                int(value)
+                return None
+            except ValueError:
+                pass
+        return f"Key '{key}' must be an integer"
     if expected_type == "bool":
         if value.lower() in {"true", "false", "1", "0", "yes", "no"}:
             return None
@@ -297,7 +300,10 @@ def cmd_init(args: argparse.Namespace) -> int:
                                     delete=False) as output:
                 temporary = Path(output.name)
             try:
+                mode = output_path.stat().st_mode & 0o777 if output_path.exists() else 0o644
                 temporary.write_text(data, encoding="utf-8")
+                if os.name != "nt":
+                    os.chmod(temporary, mode)
                 temporary.replace(output_path)
             finally:
                 temporary.unlink(missing_ok=True)
