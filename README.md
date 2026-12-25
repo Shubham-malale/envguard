@@ -1,7 +1,13 @@
 # EnvGuard
 
 [![Tests](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml/badge.svg)](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml)
-[MIT license](https://github.com/Shubham-malale/envguard/blob/main/LICENSE) | [Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md)
+[![PyPI](https://img.shields.io/pypi/v/envguard-dotenv-check?label=PyPI)](https://pypi.org/project/envguard-dotenv-check/)
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/Shubham-malale.envguard-local-checks?label=VS%20Code)](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks)
+[![Release](https://img.shields.io/github/v/release/Shubham-malale/envguard?label=Action%20Release)](https://github.com/Shubham-malale/envguard/releases/latest)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Shubham-malale/envguard/blob/main/LICENSE)
+
+[Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/envguard/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/envguard/blob/main/CODE_OF_CONDUCT.md)
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
 
@@ -178,7 +184,7 @@ See [the working schema](https://github.com/Shubham-malale/envguard/blob/main/ex
 After checkout and Python 3.10+ setup, add this step to a job. Replace the paths with your own sanitized example and schema. The action uses its bundled CLI, so no pip install is required.
 
 ~~~yaml
-- uses: Shubham-malale/envguard@4a938494e2a008ae20eb8252ccabfcfc523b0947
+- uses: Shubham-malale/envguard@976a674bc92e06462a0af5338401cb62eabbc826
   with:
     file: examples/demo.env
     reference: examples/schema.json

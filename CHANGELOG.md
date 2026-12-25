@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to EnvGuard are documented in this file.
+
+## [Unreleased]
+
+- Added `envguard_matrix.py` for checking multiple fixtures in one run (source add-on; see `MATRIX.md`).
+- Added Contributor Covenant Code of Conduct, Changelog, and structured GitHub Issue Forms.
+- Aligned README GitHub Action example commit SHA to `v0.3.1`.
+
+## [0.3.1] - 2026-12-25
+
+- GitHub Action release bundling the Python CLI for checkout-scoped `validate` and `diff` checks (requires Python 3.10+ on the runner; no `pip install` needed).
+- Updated VS Code extension installation and testing documentation.
+
+## [0.3.0] - 2026-12-19
+
+- Added opt-in schema type inference (`init --infer`).
+- Published VS Code extension (`Shubham-malale.envguard-local-checks`) and offline VSIX with SHA-256 checksums.
+- Published Python CLI package `envguard-dotenv-check==0.3.0` on PyPI.
