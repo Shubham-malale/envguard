@@ -11,7 +11,7 @@
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
 
-[Try a missing-key check](#catch-a-missing-key-in-a-pull-request) | [GitHub Marketplace](https://github.com/marketplace/actions/envguard-dotenv-validation) | [Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
+[Try a missing-key check](#catch-a-missing-key-in-a-pull-request) | [GitHub Marketplace](https://github.com/marketplace/actions/envguard-dotenv-validation) | [Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/envguard-local-checks.vsix)
 
 ## Check several environments in one run
 
@@ -54,7 +54,7 @@ All three tests should pass. The demo checks both expected failures as well as s
 Use a fresh virtual environment with Python 3.10 or later to avoid conflicts with other packages using the envguard command.
 
 ~~~sh
-python -m pip install envguard-dotenv-check==0.3.0
+python -m pip install envguard-dotenv-check==0.3.4
 envguard --version
 envguard --help
 ~~~
@@ -87,11 +87,11 @@ The first run exits with code 1 and lists MODE as missing. Add a second line con
 
 ### Use this check in CI
 
-After checkout and Python 3.10+ setup, add this step to your pull request workflow. Keep both files in the repository root and use only placeholder data. The [Marketplace Action](https://github.com/marketplace/actions/envguard-dotenv-validation) is pinned to the [v0.3.1 commit](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.1).
+After checkout and Python 3.10+ setup, add this step to your pull request workflow. Keep both files in the repository root and use only placeholder data. The [Marketplace Action](https://github.com/marketplace/actions/envguard-dotenv-validation) is available as [v0.3.4](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4).
 
 ~~~yaml
 - name: Check the CI fixture against the service contract
-  uses: Shubham-malale/envguard@976a674bc92e06462a0af5338401cb62eabbc826
+  uses: Shubham-malale/envguard@v0.3.4
   with:
     mode: diff
     file: ci.env
@@ -124,7 +124,7 @@ ext install Shubham-malale.envguard-local-checks
 
 ### Offline installation
 
-Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/SHA256SUMS.txt). In VS Code choose **Extensions > Install from VSIX** and select the file.
+Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/envguard-local-checks.vsix) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/SHA256SUMS.txt). In VS Code choose **Extensions > Install from VSIX** and select the file.
 
 ### Verify the installation
 
@@ -184,7 +184,7 @@ See [the working schema](https://github.com/Shubham-malale/envguard/blob/main/ex
 After checkout and Python 3.10+ setup, add this step to a job. Replace the paths with your own sanitized example and schema. The action uses its bundled CLI, so no pip install is required.
 
 ~~~yaml
-- uses: Shubham-malale/envguard@976a674bc92e06462a0af5338401cb62eabbc826
+- uses: Shubham-malale/envguard@v0.3.4
   with:
     file: examples/demo.env
     reference: examples/schema.json
@@ -199,7 +199,7 @@ Add this to `.pre-commit-config.yaml` to run EnvGuard before committing:
 ~~~yaml
 repos:
   - repo: https://github.com/Shubham-malale/envguard
-    rev: v0.3.2  # pin to a release tag or commit SHA
+    rev: v0.3.4  # pin to a release tag or commit SHA
     hooks:
       - id: envguard-diff
         args: [--example, .env.example, --env, .env, --strict, --fail-on-extra]

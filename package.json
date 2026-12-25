@@ -2,7 +2,7 @@
   "name": "envguard-local-checks",
   "displayName": "EnvGuard Local Checks",
   "description": "Find duplicate keys and syntax errors in dotenv files without sending values anywhere.",
-  "version": "0.3.0",
+  "version": "0.3.4",
   "publisher": "Shubham-malale",
   "license": "MIT",
   "repository": {"type": "git", "url": "https://github.com/Shubham-malale/envguard.git"},
