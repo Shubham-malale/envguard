@@ -2,7 +2,10 @@
 
 Run one configuration contract against multiple sanitized fixtures. The add-on uses the current checkout of EnvGuard from the repository root. No separate installation is required there. Use Python 3.10+.
 
+With --jobs 1 through 8 you can run fixtures concurrently (default 1). Results stay in input order. The per-file timeout defaults to 30 seconds and accepts 1 to 300. A timeout yields exit 2 for that file and the remaining checks continue.
+
 ~~~sh
+python envguard_matrix.py --schema examples/schema.json --jobs 2 --timeout 15 --json examples/demo.env
 python envguard_matrix.py --schema examples/schema.json examples/demo.env
 python envguard_matrix.py --example examples/demo.env --json examples/demo.env
 python -m unittest test_envguard_matrix -v
