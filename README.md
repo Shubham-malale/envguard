@@ -5,7 +5,15 @@
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
 
-[Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [VS Code download](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
+[Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
+
+## Which check should I use?
+
+| Goal | Tool | Example |
+| --- | --- | --- |
+| Find a duplicate key while typing | [VS Code extension](#vs-code-extension) | Two PORT entries in one file |
+| Check types and limits | [Python CLI](#install-the-cli) | Reject PORT=70000 with the sample schema |
+| Catch a missing key in a pull request | [GitHub Action](#github-action) | Compare a sanitized test fixture with .env.example using diff mode |
 
 ## Try three deployment checks
 
@@ -52,7 +60,19 @@ For a concrete deployment policy, the [example schema](https://github.com/Shubha
 
 ## VS Code extension
 
-Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/SHA256SUMS.txt). In VS Code choose **Extensions > Install from VSIX** and select the file. Open examples/demo.env and add a second PORT line. The Problems panel points to the first definition. Remove the duplicate to clear the diagnostic.
+[Install EnvGuard Local Checks from the Marketplace](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks), or open Quick Open (Ctrl+P on Windows/Linux, Cmd+P on macOS) and run:
+
+~~~text
+ext install Shubham-malale.envguard-local-checks
+~~~
+
+### Offline installation
+
+Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/SHA256SUMS.txt). In VS Code choose **Extensions > Install from VSIX** and select the file.
+
+### Verify the installation
+
+Open examples/demo.env and add a second PORT line. The Problems panel points to the first definition. Remove the duplicate to clear the diagnostic.
 
 The extension checks syntax and duplicate keys locally in .env, .env.* and *.env files, excluding JSON. Run **EnvGuard: Check Active Dotenv File** for a count. Use the Python CLI for schema validation. No shell commands, telemetry or network requests are needed by the extension.
 
