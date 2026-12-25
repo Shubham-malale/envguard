@@ -56,7 +56,7 @@ jobs:
           envguard --version
           envguard init --strict --infer --example "$GITHUB_WORKSPACE/examples/demo.env"
           envguard validate --strict --fail-on-extra --env "$GITHUB_WORKSPACE/examples/demo.env"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: envguard-packages
           path: |
