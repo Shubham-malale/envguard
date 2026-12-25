@@ -192,6 +192,21 @@ After checkout and Python 3.10+ setup, add this step to a job. Replace the paths
 
 The action defaults to strict validation. Set mode to diff for a key-only comparison against an example file. Set fail-on-extra to 'false' to allow additional keys. Both paths must resolve to regular files within the checkout. See the [full workflow](https://shubham-malale.github.io/envguard/#ci) and [matrix results](https://github.com/Shubham-malale/envguard/actions/runs/50460323393).
 
+## Pre-commit hook
+
+Add this to `.pre-commit-config.yaml` to run EnvGuard before committing:
+
+~~~yaml
+repos:
+  - repo: https://github.com/Shubham-malale/envguard
+    rev: main  # replace with a release tag/commit SHA containing .pre-commit-hooks.yaml
+    hooks:
+      - id: envguard-diff
+        args: [--example, .env.example, --env, .env, --strict, --fail-on-extra]
+~~~
+
+(Switch `id` to `envguard-validate` when validating against `.env.schema.json`.)
+
 ## CI contract
 
 Exit 0 means success, 1 means a failed check, 2 means invalid usage, input or execution error.

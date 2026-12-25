@@ -22,14 +22,25 @@ function isEnv(name) {
   return !file.endsWith(".json") && (/^\.env(?:\..+)?$/.test(file) || file.endsWith(".env"));
 }
 
+function issueRange(raw) {
+  const lead = raw.search(/\S/);
+  if (lead < 0) return [0, 1];
+  const eq = raw.indexOf("=", lead);
+  if (eq < 0) return [lead, raw.trimEnd().length];
+  const key = raw.slice(lead, eq).trimEnd();
+  return [lead, Math.max(lead + 1, lead + key.length)];
+}
+
 function activate(context) {
   const vscode = require("vscode");
   const diagnostics = vscode.languages.createDiagnosticCollection("envguard");
   function check(doc) {
     if (!doc || !isEnv(doc.fileName)) return;
     const issues = lint(doc.getText());
-    diagnostics.set(doc.uri, issues.map(([line, message]) =>
-      new vscode.Diagnostic(new vscode.Range(line, 0, line, 1), message, vscode.DiagnosticSeverity.Error)));
+    diagnostics.set(doc.uri, issues.map(([line, message]) => {
+      const [start, end] = issueRange(doc.lineAt(line).text);
+      return new vscode.Diagnostic(new vscode.Range(line, start, line, end), message, vscode.DiagnosticSeverity.Error);
+    }));
     return issues.length;
   }
   context.subscriptions.push(diagnostics,
@@ -43,4 +54,4 @@ function activate(context) {
     }));
   vscode.workspace.textDocuments.forEach(check);
 }
-module.exports = {activate, lint, isEnv};
+module.exports = {activate, lint, isEnv, issueRange};
