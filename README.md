@@ -7,6 +7,16 @@
 
 [Try a missing-key check](#catch-a-missing-key-in-a-pull-request) | [GitHub Marketplace](https://github.com/marketplace/actions/envguard-dotenv-validation) | [Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
 
+## Check several environments in one run
+
+[EnvGuard Matrix](https://github.com/Shubham-malale/envguard/blob/main/MATRIX.md) checks every fixture against the same schema or example. From a source checkout, try this single fixture and then append your own sanitized fixture paths.
+
+~~~sh
+python envguard_matrix.py --schema examples/schema.json examples/demo.env
+~~~
+
+The report identifies inputs by position and omits paths, keys and values. This source add-on is separate from the PyPI package.
+
 ## Which check should I use?
 
 | Goal | Tool | Example |
