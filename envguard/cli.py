@@ -17,6 +17,7 @@ SUPPORTED_TYPES = frozenset({"string", "int", "bool", "url"})
 
 
 KEY = re.compile(r"[a-zA-Z_][a-zA-Z0-9_.-]*")
+EXPORT_PREFIX = re.compile(r"export[ \t]+")
 
 
 class EnvGuardError(Exception):
@@ -31,7 +32,9 @@ class EnvGuardValueError(EnvGuardError, ValueError):
     """Controlled syntax/validation error compatible with ValueError."""
 
 
-def parse_env_file(path: Path, *, strict: bool = False) -> Dict[str, str]:
+def parse_env_file(
+    path: Path, *, strict: bool = False, allow_export: bool = False
+) -> Dict[str, str]:
     """Parse a standard .env file into a key-value dictionary.
 
     Error messages intentionally omit raw source lines and values
@@ -52,6 +55,10 @@ def parse_env_file(path: Path, *, strict: bool = False) -> Dict[str, str]:
         line = raw_line.strip()
         if not line or line.startswith("#"):
             continue
+        if allow_export:
+            match = EXPORT_PREFIX.match(line)
+            if match:
+                line = line[match.end():]
         if "=" not in line:
             raise EnvGuardValueError(
                 f"Invalid syntax in {path} at line {line_no}: missing '='"
@@ -230,7 +237,9 @@ def report(args, code, **details):
 
 
 def cmd_validate(args: argparse.Namespace) -> int:
-    env_data = parse_env_file(Path(args.env), strict=args.strict)
+    env_data = parse_env_file(
+        Path(args.env), strict=args.strict, allow_export=args.allow_export
+    )
     schema = load_schema_file(Path(args.schema))
     errors = validate_against_schema(env_data, schema)
     if args.fail_on_extra:
@@ -248,8 +257,12 @@ def cmd_validate(args: argparse.Namespace) -> int:
 
 
 def cmd_diff(args: argparse.Namespace) -> int:
-    env_data = parse_env_file(Path(args.env), strict=args.strict)
-    example_data = parse_env_file(Path(args.example), strict=args.strict)
+    env_data = parse_env_file(
+        Path(args.env), strict=args.strict, allow_export=args.allow_export
+    )
+    example_data = parse_env_file(
+        Path(args.example), strict=args.strict, allow_export=args.allow_export
+    )
     missing, extra = diff_env_files(env_data, example_data)
 
     code = int(bool(missing or (args.fail_on_extra and extra)))
@@ -283,7 +296,9 @@ def infer_type(value: str) -> str:
 
 
 def cmd_init(args: argparse.Namespace) -> int:
-    example_data = parse_env_file(Path(args.example), strict=args.strict)
+    example_data = parse_env_file(
+        Path(args.example), strict=args.strict, allow_export=args.allow_export
+    )
     schema = {
         key: {"required": True, "type": infer_type(example_data[key]) if args.infer else "string"}
         for key in sorted(example_data.keys())
@@ -366,6 +381,11 @@ def build_parser() -> argparse.ArgumentParser:
     for subparser in (p_validate, p_diff, p_init):
         subparser.add_argument("--json", action="store_true", help="Emit one JSON report")
         subparser.add_argument("--strict", action="store_true", help="Reject duplicate keys")
+        subparser.add_argument(
+            "--allow-export",
+            action="store_true",
+            help="Allow leading 'export ' prefix on dotenv lines",
+        )
     return parser
 
 
@@ -388,4 +408,3 @@ def main(argv: List[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
