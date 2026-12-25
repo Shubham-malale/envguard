@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "envguard-dotenv-check"
-version = "0.3.0"
+version = "0.3.4"
 description = "Zero-dependency CLI to validate .env files against schemas and .env.example."
 readme = "README.md"
 license = { text = "MIT" }
