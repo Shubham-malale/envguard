@@ -2,13 +2,18 @@
 
 All notable changes to EnvGuard are documented in this file.
 
-## [Unreleased]
+## [0.3.3] - 2026-12-25
 
-- Added `envguard_matrix.py` for checking multiple fixtures in one run (source add-on; see `MATRIX.md`).
+- Added opt-in `--allow-export` flag on `validate`, `diff`, and `init` to accept shell-style `export KEY=value` lines without leaking values in error messages.
+- Updated GitHub Actions workflows via Dependabot (`actions/checkout`, `setup-python`, `setup-node`, `upload-artifact` v7).
+
+## [0.3.2] - 2026-12-25
+
 - Added `.pre-commit-hooks.yaml` (`envguard-validate`, `envguard-diff`), `AGENTS.md`, and `.github/dependabot.yml`.
 - Enforced strict ASCII decimal digits for `int` validation and preserved readable schema permissions during `init --force`.
 - Improved VS Code diagnostics to highlight the full key or malformed line span (`issueRange`).
 - Added `python`/`python3` fallback in `action.yml` and upgraded `.github/workflows/publish.yml` to build and verify distributions cleanly from `main`.
+- Added `envguard_matrix.py` for checking multiple fixtures in one run (source add-on; see `MATRIX.md`).
 - Added Contributor Covenant Code of Conduct, Changelog, and structured GitHub Issue Forms.
 - Aligned README GitHub Action example commit SHA to `v0.3.1`.
 

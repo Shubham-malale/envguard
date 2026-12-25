@@ -159,7 +159,7 @@ For an offline install, use the wheel from the GitHub release in a clean virtual
 | validate | --env, --schema | Checks required values, types and constraints |
 | diff | --env, --example | Fails on missing keys and reports extras |
 
-All commands accept `--strict` to reject duplicate dotenv keys (otherwise last wins) and `--json` for one stdout report after argument parsing. Add `--fail-on-extra` to validate or diff to reject unexpected keys. Paths default to .env, .env.example and .env.schema.json.
+All commands accept `--strict` to reject duplicate dotenv keys (otherwise last wins), `--json` for one stdout report after argument parsing, and `--allow-export` to accept shell-style `export KEY=value` lines. Add `--fail-on-extra` to validate or diff to reject unexpected keys. Paths default to .env, .env.example and .env.schema.json.
 
 ## Schema reference
 
@@ -199,7 +199,7 @@ Add this to `.pre-commit-config.yaml` to run EnvGuard before committing:
 ~~~yaml
 repos:
   - repo: https://github.com/Shubham-malale/envguard
-    rev: main  # replace with a release tag/commit SHA containing .pre-commit-hooks.yaml
+    rev: v0.3.2  # pin to a release tag or commit SHA
     hooks:
       - id: envguard-diff
         args: [--example, .env.example, --env, .env, --strict, --fail-on-extra]
@@ -217,7 +217,7 @@ Keep secrets out of both. Use dummy files for pull requests. See [CI](https://gi
 
 UTF-8 with optional BOM. Use one KEY=value per line. Blank lines and full-line # comments are ignored.
 Outer whitespace is trimmed and matching outer quotes are stripped. Inline # characters remain literal.
-No shell expansion, export prefixes, escape processing or multiline values.
+No shell expansion, escape processing or multiline values. Leading `export ` prefixes are rejected by default; pass `--allow-export` to accept `export KEY=value` lines.
 Key names must now match `[A-Za-z_][A-Za-z0-9_.-]*`.
 Check existing names before upgrading. Forced generation replaces the destination file, so use a dedicated schema path.
 
