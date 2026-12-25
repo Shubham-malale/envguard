@@ -5,7 +5,7 @@
 
 **Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
 
-[Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
+[Try a missing-key check](#catch-a-missing-key-in-a-pull-request) | [GitHub Marketplace](https://github.com/marketplace/actions/envguard-dotenv-validation) | [Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.0) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.0/envguard-local-checks.vsix)
 
 ## Which check should I use?
 
@@ -44,6 +44,46 @@ envguard --help
 ~~~
 
 For the sample files below, open the [source repository](https://github.com/Shubham-malale/envguard).
+
+## Catch a missing key in a pull request
+
+Suppose a service adds MODE but the CI fixture still defines only PORT. Reproduce the failure in a scratch directory after [installing the CLI](#install-the-cli). No repository clone or credentials are needed.
+
+Save this as **contract.env** with placeholder values.
+
+~~~dotenv
+PORT=3000
+MODE=dev
+~~~
+
+Save just **PORT=8080** in **ci.env**, then run the following command.
+
+~~~sh
+envguard diff --example contract.env --env ci.env --strict --fail-on-extra --json
+~~~
+
+The first run exits with code 1 and lists MODE as missing. Add a second line containing **MODE=test** to ci.env and rerun. The check now exits with code 0 because diff compares key names. Use validate for value constraints.
+
+| Change to the passing fixture | Expected result |
+| --- | --- |
+| Add OTHER=test | Exit 1, unexpected key OTHER |
+| Add another MODE line | Exit 2, duplicate key |
+
+### Use this check in CI
+
+After checkout and Python 3.10+ setup, add this step to your pull request workflow. Keep both files in the repository root and use only placeholder data. The [Marketplace Action](https://github.com/marketplace/actions/envguard-dotenv-validation) is pinned to the [v0.3.1 commit](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.1).
+
+~~~yaml
+- name: Check the CI fixture against the service contract
+  uses: Shubham-malale/envguard@976a674bc92e06462a0af5338401cb62eabbc826
+  with:
+    mode: diff
+    file: ci.env
+    reference: contract.env
+    fail-on-extra: 'true'
+~~~
+
+If you find a difference between local and CI results, [report a reproducible example](https://github.com/Shubham-malale/envguard/issues/new) with Python version, runner OS and expected exit code. Replace private key names, paths and values with dummy data.
 
 ## From a sample file to a deployment check
 
