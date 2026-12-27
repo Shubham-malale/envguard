@@ -11,7 +11,9 @@ Contributions, bug reports, and feature suggestions are welcome.
    ```
 3. Run the test suite:
    ```bash
-   python -m unittest discover -s tests -t . -v
+   python -m unittest discover -v
+   npm test
+   python -m envguard validate --env examples/demo.env --schema examples/schema.json --strict --fail-on-extra --json
    ```
 
 ## Pull Request Guidelines

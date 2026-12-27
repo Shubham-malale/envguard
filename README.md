@@ -15,13 +15,31 @@
 
 ## Check several environments in one run
 
-[EnvGuard Matrix](https://github.com/Shubham-malale/envguard/blob/main/MATRIX.md) checks every fixture against the same schema or example. From a source checkout, try this single fixture and then append your own sanitized fixture paths.
+[EnvGuard Matrix](https://github.com/Shubham-malale/envguard/blob/main/MATRIX.md) checks multiple files against one schema. Try it from a checkout of the main branch with Python 3.10+. The first sample passes. The second has an out-of-range port and a missing URL.
 
 ~~~sh
-python envguard_matrix.py --schema examples/schema.json examples/demo.env
+python envguard_matrix.py --schema examples/schema.json --allow-export --counts examples/demo.env staging.env.example
 ~~~
 
-The report identifies inputs by position and omits paths, keys and values. This source add-on is separate from the PyPI package.
+~~~text
+Input 1: pass (errors=0)
+Input 2: mismatch (errors=2)
+~~~
+
+The expected exit code is 1. In a scratch copy of the second sample, change the port to 8080 and add `API_URL=https://example.org`. Run the command with your copy to see both checks pass. Matrix reports positions and optional counts without printing paths, key names or values. It runs from source and is separate from the PyPI package.
+
+## Use shell-style dotenv files
+
+If your team writes `export PORT=8080`, enable the matching option in each tool. The prefix is off by default. EnvGuard treats the file as data and never executes shell expressions.
+
+| Tool | Setting | Availability |
+| --- | --- | --- |
+| Python CLI | Add `--allow-export` to validate, diff or init | v0.3.4 |
+| Matrix | Add `--allow-export` to the command above | Main branch |
+| GitHub Action | Set `allow-export: 'true'` under `with` | Pin a commit containing this change, or use a local checkout with `uses: ./` |
+| VS Code | Set `"envguard.allowExport": true` in workspace settings | Extension built from main |
+
+If a file defines both `export PORT=8080` and `PORT=9090`, strict checks still report a duplicate. The published v0.3.4 Action and extension predate these settings.
 
 ## Which check should I use?
 
@@ -174,7 +192,7 @@ See [the working schema](https://github.com/Shubham-malale/envguard/blob/main/ex
 
 - Missing or empty optional settings skip validation. Required settings must be present and nonempty.
 - Strings are the default. An enum is a nonempty list of nonempty strings matched exactly.
-- Integers use Python int conversion. Bounds are inclusive.
+- Integers accept ASCII digits with an optional leading plus or minus sign. Bounds are inclusive.
 - Booleans accept true/false, yes/no and 1/0 without case sensitivity.
 - URLs require HTTP or HTTPS and a hostname. Checks are syntactic only.
 - Unknown fields and duplicate JSON names are errors, even for absent settings.
@@ -190,7 +208,7 @@ After checkout and Python 3.10+ setup, add this step to a job. Replace the paths
     reference: examples/schema.json
 ~~~
 
-The action defaults to strict validation. Set mode to diff for a key-only comparison against an example file. Set fail-on-extra to 'false' to allow additional keys. Both paths must resolve to regular files within the checkout. See the [full workflow](https://shubham-malale.github.io/envguard/#ci) and [matrix results](https://github.com/Shubham-malale/envguard/actions/runs/50460323393).
+The action defaults to strict validation. Set mode to diff for a key-only comparison against an example file. Set fail-on-extra to 'false' to allow additional keys. Both paths must resolve to regular files within the checkout. See the [full workflow](https://shubham-malale.github.io/envguard/#ci) and [matrix results](https://github.com/Shubham-malale/envguard/actions/workflows/tests.yml).
 
 ## Pre-commit hook
 

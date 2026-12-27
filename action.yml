@@ -17,6 +17,9 @@ inputs:
   fail-on-extra:
     description: Reject keys absent from the reference
     default: 'true'
+  allow-export:
+    description: Accept export prefixes in dotenv files without executing shell code
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -27,6 +30,7 @@ runs:
         EG_REFERENCE: ${{ inputs.reference }}
         EG_MODE: ${{ inputs.mode }}
         EG_EXTRA: ${{ inputs.fail-on-extra }}
+        EG_ALLOW_EXPORT: ${{ inputs.allow-export }}
       run: |
         PY=$(command -v python || command -v python3)
         if [ -z "$PY" ]; then

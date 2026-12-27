@@ -19,3 +19,23 @@ test("highlights full key or malformed line span", () => {
   assert.deepEqual(issueRange("A=1"), [0, 1]);
   assert.deepEqual(issueRange("  BROKEN_LINE  "), [2, 13]);
 });
+
+test("export prefixes are opt-in and ordinary keys stay intact", () => {
+  assert.equal(require("./package.json").contributes.configuration
+    .properties["envguard.allowExport"].default, false);
+  assert.deepEqual(lint("export PORT=1"), [[0, "Invalid key name"]]);
+  assert.deepEqual(lint("export\tPORT=1\r\nexport=2\nexport_mode=3", true), []);
+  assert.deepEqual(lint("PORT=1\n  export  PORT = 2", true),
+    [[1, "Duplicate key. First defined on line 1"]]);
+  assert.deepEqual(issueRange("  export  PORT = 2", true), [10, 14]);
+  assert.deepEqual(issueRange("export_mode=3", true), [0, 11]);
+});
+
+test("malformed export lines remain private and invalid", () => {
+  for (const line of ["export =private_marker", "export private_marker",
+    "export export A=private_marker", "EXPORT B=private_marker", "export #private_marker"]) {
+    const issues = lint(line, true);
+    assert.equal(issues.length, 1);
+    assert.ok(!JSON.stringify(issues).includes("private_marker"));
+  }
+});

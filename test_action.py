@@ -43,6 +43,22 @@ class ActionTests(unittest.TestCase):
     def test_reject_bad_settings(self):
         self.check(2, EG_MODE="init")
         self.check(2, EG_EXTRA="maybe")
+        self.check(2, EG_ALLOW_EXPORT="private-marker")
+
+    def test_export_requires_opt_in_in_both_modes(self):
+        (self.root / ".env").write_text("export\tPORT=8080\n")
+        (self.root / ".env.example").write_text("export PORT=private-marker\n")
+        for mode in ("validate", "diff"):
+            with self.subTest(mode=mode):
+                self.check(2, EG_MODE=mode)
+                self.check(0, EG_MODE=mode, EG_ALLOW_EXPORT="True")
+
+    def test_export_preserves_duplicate_type_and_extra_checks(self):
+        for body, code in [("export PORT=1\nPORT=private-marker", 2),
+                           ("export PORT=private-marker", 1),
+                           ("PORT=1\nexport EXTRA=private-marker", 1)]:
+            (self.root / ".env").write_text(body)
+            self.check(code, EG_ALLOW_EXPORT="true")
 
     def test_paths_cannot_escape(self):
         (self.root.parent / "outside").write_text("PORT=2")

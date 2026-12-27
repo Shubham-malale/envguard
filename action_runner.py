@@ -9,8 +9,11 @@ def run(env):
 
     mode = env.get("EG_MODE", "validate")
     extra = env.get("EG_EXTRA", "true").lower()
-    if mode not in ("validate", "diff") or extra not in ("true", "false"):
-        print("Invalid mode or fail-on-extra setting", file=sys.stderr)
+    allow_export = env.get("EG_ALLOW_EXPORT", "false").lower()
+    if mode not in ("validate", "diff") or any(
+        option not in ("true", "false") for option in (extra, allow_export)
+    ):
+        print("Invalid mode, fail-on-extra or allow-export setting", file=sys.stderr)
         return 2
     flag, default = ("schema", ".env.schema.json") if mode == "validate" else ("example", ".env.example")
     try:
@@ -33,6 +36,8 @@ def run(env):
     args = [mode, "--strict", "--json", "--env=" + source, "--" + flag + "=" + reference]
     if extra == "true":
         args.append("--fail-on-extra")
+    if allow_export == "true":
+        args.append("--allow-export")
     return main(args)
 
 
