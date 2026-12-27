@@ -1,12 +1,17 @@
 "use strict";
 const path = require("node:path");
 
-function lint(text) {
+function stripExport(input, allowExport) {
+  return allowExport ? input.replace(/^export[ \t]+/, "") : input;
+}
+
+function lint(text, allowExport = false) {
   const seen = new Map();
   const issues = [];
   text.split(/\r\n?|\n/).forEach((raw, line) => {
-    const input = raw.trim();
-    if (!input || input.startsWith("#")) return;
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith("#")) return;
+    const input = stripExport(trimmed, allowExport);
     const eq = input.indexOf("=");
     const key = input.slice(0, eq).trim();
     if (eq < 0) issues.push([line, "Expected KEY=value"]);
@@ -22,9 +27,10 @@ function isEnv(name) {
   return !file.endsWith(".json") && (/^\.env(?:\..+)?$/.test(file) || file.endsWith(".env"));
 }
 
-function issueRange(raw) {
-  const lead = raw.search(/\S/);
-  if (lead < 0) return [0, 1];
+function issueRange(raw, allowExport = false) {
+  const input = stripExport(raw.trimStart(), allowExport);
+  if (!input) return [0, Math.min(raw.length, 1)];
+  const lead = raw.length - input.length;
   const eq = raw.indexOf("=", lead);
   if (eq < 0) return [lead, raw.trimEnd().length];
   const key = raw.slice(lead, eq).trimEnd();
@@ -36,15 +42,22 @@ function activate(context) {
   const diagnostics = vscode.languages.createDiagnosticCollection("envguard");
   function check(doc) {
     if (!doc || !isEnv(doc.fileName)) return;
-    const issues = lint(doc.getText());
+    const allowExport = vscode.workspace.getConfiguration("envguard", doc.uri)
+      .get("allowExport", false) === true;
+    const issues = lint(doc.getText(), allowExport);
     diagnostics.set(doc.uri, issues.map(([line, message]) => {
-      const [start, end] = issueRange(doc.lineAt(line).text);
+      const [start, end] = issueRange(doc.lineAt(line).text, allowExport);
       return new vscode.Diagnostic(new vscode.Range(line, start, line, end), message, vscode.DiagnosticSeverity.Error);
     }));
     return issues.length;
   }
   context.subscriptions.push(diagnostics,
     vscode.workspace.onDidOpenTextDocument(check),
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration("envguard.allowExport")) {
+        vscode.workspace.textDocuments.forEach(check);
+      }
+    }),
     vscode.workspace.onDidChangeTextDocument(event => check(event.document)),
     vscode.workspace.onDidCloseTextDocument(doc => diagnostics.delete(doc.uri)),
     vscode.commands.registerCommand("envguard.check", () => {

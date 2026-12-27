@@ -13,6 +13,17 @@
   "scripts": {"test": "node --test extension.test.js"},
   "activationEvents": ["onStartupFinished"],
   "contributes": {
+    "configuration": {
+      "title": "EnvGuard",
+      "properties": {
+        "envguard.allowExport": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Accept export prefixes in dotenv files, like the CLI --allow-export flag. No shell commands run."
+        }
+      }
+    },
     "commands": [{"command": "envguard.check", "title": "EnvGuard: Check Active Dotenv File"}]
   }
 }
