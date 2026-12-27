@@ -61,8 +61,8 @@ API_URL=https://example.org</textarea>
       </div>
       <div>
         <div class="codehead"><strong>Terminal</strong><button data-copy="install">Copy commands</button></div>
-        <pre id="install">python -m pip install envguard-dotenv-check==0.3.4
-envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
+        <pre id="install">python -m pip install envguard-dotenv-check==0.4.0
+python -m envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
         <details><summary>Already have a .env.example?</summary>
           <p>Use a placeholder-only example. Generate a schema, then review its types and required keys before checking your local .env.</p>
           <pre>envguard init --infer --strict
@@ -80,6 +80,10 @@ envguard validate --strict --fail-on-extra</pre>
       <button data-kit="worker" aria-pressed="false">Queue worker</button>
       <button data-kit="postgres" aria-pressed="false">PostgreSQL</button>
       <button data-kit="frontend" aria-pressed="false">Vite frontend</button>
+      <button data-kit="nextjs" aria-pressed="false">Next.js</button>
+      <button data-kit="django" aria-pressed="false">Django</button>
+      <button data-kit="fastapi" aria-pressed="false">FastAPI</button>
+      <button data-kit="docker" aria-pressed="false">Docker Compose</button>
     </div>
     <p id="kitnote" aria-live="polite"></p>
     <div class="row actions">
@@ -96,19 +100,18 @@ envguard validate --strict --fail-on-extra</pre>
     <p class="note">Keep real credentials out of Git. <a href="https://github.com/Shubham-malale/envguard/tree/main/examples">Browse the original sample on GitHub ↗</a></p>
   </section>
   <div class="band"><section class="wrap split" id="sync">
-    <div><div class="eyebrow">03 &nbsp; / &nbsp; From source</div>
+    <div><div class="eyebrow">03 &nbsp; / &nbsp; CLI 0.4.0</div>
       <h2>Keep local settings intact</h2>
       <p>A teammate added a key to the template. Preview the gap, then append a blank assignment. Existing comments and values stay in place.</p>
-      <p>Sync treats every template key as mandatory. Exit 1 continues until you fill the blanks. <a href="https://github.com/Shubham-malale/envguard/blob/main/SYNC.md">Read the sync guide ↗</a></p>
+      <p>From an extracted starter kit, run the preview first. Sync treats every template key as mandatory. Exit 1 continues until you fill the blanks. <a href="https://github.com/Shubham-malale/envguard/blob/main/SYNC.md">Read the sync guide ↗</a></p>
     </div>
     <div>
-      <div class="codehead"><strong>Preview only</strong><button data-copy="preview">Copy commands</button></div>
-      <pre id="preview">git clone https://github.com/Shubham-malale/envguard.git
-cd envguard
-python -m envguard sync --example examples/demo.env --env .env.sync-demo</pre>
+      <div class="codehead"><strong>Preview with a kit</strong><button data-copy="preview">Copy commands</button></div>
+      <pre id="preview">python -m pip install envguard-dotenv-check==0.4.0
+python -m envguard sync --example demo.env --env .env.sync-demo</pre>
       <details><summary>How do I add the blank keys?</summary>
-        <p>Use a fresh demo path. The following command writes to that file. Sync is available from main and is separate from the 0.3.4 release.</p>
-        <pre>python -m envguard sync --example examples/demo.env --env .env.sync-demo --apply</pre>
+        <p>Use a fresh demo path. The following command writes to that file. Sync is included in 0.4.0. Only blank assignments are added.</p>
+        <pre>python -m envguard sync --example demo.env --env .env.sync-demo --apply</pre>
       </details>
     </div>
   </section></div>
@@ -129,7 +132,7 @@ python -m envguard sync --example examples/demo.env --env .env.sync-demo</pre>
       </div>
       <details id="local" open><summary>Test before pushing</summary>
         <p>After installing the CLI, run this from your repository root. Add an unexpected key to the dummy fixture to see exit 1, then remove it for exit 0.</p>
-        <pre id="local-command">envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
+        <pre id="local-command">python -m envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
       </details>
       <a href="https://github.com/marketplace/actions/envguard-dotenv-validation">GitHub Marketplace ↗</a>
     </div>
@@ -151,7 +154,7 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
-      - uses: Shubham-malale/envguard@474a90ba9d81f8288c6b0a68b7c6cc25f1968c4f
+      - uses: Shubham-malale/envguard@92082afb04507309b9bf4e8a93bc7cb038767abd
         with:
           mode: 'validate'
           file: 'demo.env'
@@ -162,7 +165,7 @@ jobs:
   </section>
   <section class="wrap split" id="editor">
     <div><div class="eyebrow">05 &nbsp; / &nbsp; Editor</div><h2>Find duplicates as you type</h2>
-      <p><a href="https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks">Install in VS Code ↗</a> or use the <a href="https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4">offline VSIX and checksums</a>. Open demo.env and add a duplicate key to see the first definition in Problems.</p>
+      <p><a href="https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks">Install in VS Code ↗</a> or use the <a href="https://github.com/Shubham-malale/envguard/releases/tag/v0.4.0">offline VSIX and asset digests</a>. Open demo.env and add a duplicate key to see the first definition in Problems.</p>
     </div>
     <div>
       <details><summary>What does the browser check?</summary><p>The sandbox runs a JavaScript approximation of the Web API schema for simple one-line examples. It handles missing, duplicate and unknown names, port bounds, mode, booleans and HTTP(S) URLs. Use the Python CLI for authoritative results. The editor contents stay in memory on this page.</p></details>
@@ -210,6 +213,75 @@ jobs:
       "VITE_API_URL": {"type":"url","required":true},
       "VITE_STAGE": {"required":true,"enum":["dev","preview","prod"]},
       "VITE_ANALYTICS": {"type":"bool","required":true}
+    }
+  },
+  "nextjs": {
+    "note": "Check a public origin and build mode. NEXT_PUBLIC_ settings can reach the browser. Use synthetic values only.",
+    "sample": "NEXT_PUBLIC_SITE_URL=https://example.org\nNODE_ENV=production",
+    "schema": {
+      "NEXT_PUBLIC_SITE_URL": {
+        "required": true,
+        "type": "url"
+      },
+      "NODE_ENV": {
+        "required": true,
+        "enum": [
+          "development",
+          "production",
+          "test"
+        ]
+      }
+    }
+  },
+  "django": {
+    "note": "Example application settings. Map them in settings.py and keep the real secret key outside Git.",
+    "sample": "DJANGO_DEBUG=false\nDJANGO_ALLOWED_HOSTS=example.org",
+    "schema": {
+      "DJANGO_DEBUG": {
+        "required": true,
+        "type": "bool"
+      },
+      "DJANGO_ALLOWED_HOSTS": {
+        "required": true
+      }
+    }
+  },
+  "fastapi": {
+    "note": "Sample settings for an app that reads its bind host, port and worker count from the environment.",
+    "sample": "APP_HOST=127.0.0.1\nAPP_PORT=8000\nWORKERS=2",
+    "schema": {
+      "APP_HOST": {
+        "required": true
+      },
+      "APP_PORT": {
+        "required": true,
+        "type": "int",
+        "min": 1,
+        "max": 65535
+      },
+      "WORKERS": {
+        "required": true,
+        "type": "int",
+        "min": 1
+      }
+    }
+  },
+  "docker": {
+    "note": "Map HOST_PORT to CONTAINER_PORT in your Compose file. These values are illustrative and do not launch containers.",
+    "sample": "HOST_PORT=8080\nCONTAINER_PORT=80",
+    "schema": {
+      "HOST_PORT": {
+        "required": true,
+        "type": "int",
+        "min": 1,
+        "max": 65535
+      },
+      "CONTAINER_PORT": {
+        "required": true,
+        "type": "int",
+        "min": 1,
+        "max": 65535
+      }
     }
   }
 }
