@@ -33,7 +33,7 @@ The check exits 0. Add `EXTRA_SETTING=test` to demo.env for exit 1. Remove it an
 
 ## Bring a local .env up to date
 
-A teammate added a required setting to `.env.example`. Preview missing names, then append only blank assignments. Existing values and comments stay in place. **Available from main**, separate from the v0.3.4 PyPI release.
+A teammate added a required setting to `.env.example`. Preview missing names, then append only blank assignments. Existing values and comments stay in place. Available in the 0.4.0 CLI and from source.
 
 ~~~sh
 git clone https://github.com/Shubham-malale/envguard.git
@@ -70,7 +70,7 @@ If your team writes `export PORT=8080`, enable the matching option in each tool.
 | GitHub Action | Set `allow-export: 'true'` under `with` | Pin a commit containing this change, or use a local checkout with `uses: ./` |
 | VS Code | Set `"envguard.allowExport": true` in workspace settings | Extension built from main |
 
-If a file defines both `export PORT=8080` and `PORT=9090`, strict checks still report a duplicate. The published v0.3.4 Action and extension predate these settings.
+If a file defines both `export PORT=8080` and `PORT=9090`, strict checks still report a duplicate. The Action and extension support these settings starting with 0.4.0.
 
 ## Which check should I use?
 
