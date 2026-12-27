@@ -15,10 +15,11 @@ Extract this ZIP into an empty folder. The .github directory may be hidden.
 In a Python 3.10+ virtual environment, run the following from the extracted folder.
 
 ~~~sh
-python -m pip install envguard-dotenv-check==0.3.4
-envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json
+python -m pip install envguard-dotenv-check==0.4.0
+python -m envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json
 ~~~
 
+The module form also works in Windows virtual environments with #! in the path.
 Expect exit 0. Add a new line EXTRA_SETTING=test to demo.env. The command
 should exit 1 for the unexpected name. Remove that line to get back to green.
 Exit 2 signals an input error such as duplicate names or invalid JSON.
@@ -46,7 +47,7 @@ then pre-commit run envguard-validate --all-files to verify.
 ~~~yaml
 repos:
   - repo: https://github.com/Shubham-malale/envguard
-    rev: 474a90ba9d81f8288c6b0a68b7c6cc25f1968c4f
+    rev: 92082afb04507309b9bf4e8a93bc7cb038767abd
     hooks:
       - id: envguard-validate
         args: [--env, demo.env, --schema, schema.json, --strict, --fail-on-extra]

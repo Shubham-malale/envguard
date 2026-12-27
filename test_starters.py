@@ -40,7 +40,7 @@ class StarterTests(unittest.TestCase):
             self.assertNotIn("private-marker", stream.getvalue())
 
     def test_all_downloads_and_missing_keys(self):
-        self.assertEqual(set(self.kits), {"api", "worker", "frontend", "postgres"})
+        self.assertEqual(set(self.kits), {"api", "worker", "frontend", "postgres", "nextjs", "django", "fastapi", "docker"})
         for name, kit in self.kits.items():
             with self.subTest(kit=name):
                 self.assertIn(f'data-kit="{name}"', self.html)
@@ -51,9 +51,18 @@ class StarterTests(unittest.TestCase):
 
     def test_starter_constraints(self):
         for name, old, bad in [("api", "8080", "70000"), ("worker", "RETRIES=0", "RETRIES=-1"),
+                               ("nextjs", "production", "staging"), ("django", "false", "maybe"),
+                               ("fastapi", "WORKERS=2", "WORKERS=0"), ("docker", "8080", "65536"),
                                ("frontend", "preview", "private-marker")]:
             kit = self.kits[name]
             self.validate(kit["sample"].replace(old, bad), kit["schema"], 1)
+
+    def test_release_examples(self):
+        from envguard import __version__
+        for content in (self.html, (ROOT / "README.md").read_text(encoding="utf-8")):
+            self.assertIn("envguard-dotenv-check==" + __version__, content)
+            self.assertIn("/releases/tag/v" + __version__, content)
+        self.assertIn("envguard-dotenv-check==" + __version__, __import__("build_starters").GUIDE)
 
     def test_postgres_port_range(self):
         kit = self.kits["postgres"]

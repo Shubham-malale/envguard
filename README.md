@@ -15,7 +15,7 @@
 
 | Your starting point | What to use |
 | --- | --- |
-| No example files yet | Download the [Web API](https://shubham-malale.github.io/envguard/envguard-api.zip), [queue worker](https://shubham-malale.github.io/envguard/envguard-worker.zip) or [Vite frontend](https://shubham-malale.github.io/envguard/envguard-frontend.zip) ZIP |
+| No example files yet | [Choose a starter ZIP](https://shubham-malale.github.io/envguard/#kits) for Web API, queue worker, PostgreSQL, Vite, Next.js, Django, FastAPI or Docker Compose |
 | A tracked .env.example | [Choose Template](https://shubham-malale.github.io/envguard/#ci) to compare key names against a sanitized ci.env |
 | A JSON schema | [Choose Schema](https://shubham-malale.github.io/envguard/#ci) to check ci.env against .env.schema.json |
 | Checks before every commit | [Install the pre-commit hook](#pre-commit-hook) |
@@ -23,13 +23,17 @@
 Each ZIP includes two synthetic files, a pull request workflow and SETUP.md. Extract it into an empty directory first. In a fresh Python 3.10+ virtual environment, run these commands from that directory.
 
 ~~~sh
-python -m pip install envguard-dotenv-check==0.3.4
-envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json
+python -m pip install envguard-dotenv-check==0.4.0
+python -m envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json
 ~~~
 
 The check exits 0. Add `EXTRA_SETTING=test` to demo.env for exit 1. Remove it and verify exit 0 again. Adapt the schema and dummy data to your project. Review and merge the files on a branch, including the hidden `.github/workflows/envguard.yml`. Keep private settings out of Git. The workflow checks the committed fixture on pull requests.
 
 **Trying this with your stack?** [Tell us where setup got confusing](https://github.com/Shubham-malale/envguard/discussions/15) or [find a first contribution](https://github.com/Shubham-malale/envguard/contribute). Only share synthetic examples.
+
+### Windows launcher troubleshooting
+
+If the generated command exits silently inside a virtual environment whose path contains `#!`, run `python -m envguard --version` and use `python -m envguard` in place of the short command. This uses the active interpreter directly. A virtual environment in a plain directory also works.
 
 ## Bring a local .env up to date
 
@@ -65,10 +69,10 @@ If your team writes `export PORT=8080`, enable the matching option in each tool.
 
 | Tool | Setting | Availability |
 | --- | --- | --- |
-| Python CLI | Add `--allow-export` to validate, diff or init | v0.3.4 |
+| Python CLI | Add `--allow-export` to validate, diff or init | v0.4.0 |
 | Matrix | Add `--allow-export` to the command above | Main branch |
 | GitHub Action | Set `allow-export: 'true'` under `with` | Pin a commit containing this change, or use a local checkout with `uses: ./` |
-| VS Code | Set `"envguard.allowExport": true` in workspace settings | Extension built from main |
+| VS Code | Set `"envguard.allowExport": true` in workspace settings | Extension 0.4.0 |
 
 If a file defines both `export PORT=8080` and `PORT=9090`, strict checks still report a duplicate. The Action and extension support these settings starting with 0.4.0.
 
@@ -104,7 +108,7 @@ All three tests should pass. The demo checks both expected failures as well as s
 Use a fresh virtual environment with Python 3.10 or later to avoid conflicts with other packages using the envguard command.
 
 ~~~sh
-python -m pip install envguard-dotenv-check==0.3.4
+python -m pip install envguard-dotenv-check==0.4.0
 envguard --version
 envguard --help
 ~~~
@@ -137,11 +141,11 @@ The first run exits with code 1 and lists MODE as missing. Add a second line con
 
 ### Use this check in CI
 
-After checkout and Python 3.10+ setup, add this step to your pull request workflow. Keep both files in the repository root and use only placeholder data. The [Marketplace Action](https://github.com/marketplace/actions/envguard-dotenv-validation) is available as [v0.3.4](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4).
+After checkout and Python 3.10+ setup, add this step to your pull request workflow. Keep both files in the repository root and use only placeholder data. Use the action from [v0.4.0](https://github.com/Shubham-malale/envguard/releases/tag/v0.4.0).
 
 ~~~yaml
 - name: Check the CI fixture against the service contract
-  uses: Shubham-malale/envguard@v0.3.4
+  uses: Shubham-malale/envguard@v0.4.0
   with:
     mode: diff
     file: ci.env
@@ -174,7 +178,7 @@ ext install Shubham-malale.envguard-local-checks
 
 ### Offline installation
 
-Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/envguard-local-checks.vsix) and compare its SHA-256 with [SHA256SUMS.txt](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/SHA256SUMS.txt). In VS Code choose **Extensions > Install from VSIX** and select the file.
+Download [envguard-local-checks.vsix](https://github.com/Shubham-malale/envguard/releases/download/v0.4.0/envguard-local-checks.vsix) and compare its SHA-256 with the digest shown next to that asset on the [release page](https://github.com/Shubham-malale/envguard/releases/tag/v0.4.0). In VS Code choose **Extensions > Install from VSIX** and select the file.
 
 ### Verify the installation
 
@@ -234,7 +238,7 @@ See [the working schema](https://github.com/Shubham-malale/envguard/blob/main/ex
 After checkout and Python 3.10+ setup, add this step to a job. Replace the paths with your own sanitized example and schema. The action uses its bundled CLI, so no pip install is required.
 
 ~~~yaml
-- uses: Shubham-malale/envguard@v0.3.4
+- uses: Shubham-malale/envguard@v0.4.0
   with:
     file: examples/demo.env
     reference: examples/schema.json
@@ -249,7 +253,7 @@ With [pre-commit](https://pre-commit.com/) installed, add this entry to `.pre-co
 ~~~yaml
 repos:
   - repo: https://github.com/Shubham-malale/envguard
-    rev: 474a90ba9d81f8288c6b0a68b7c6cc25f1968c4f
+    rev: 92082afb04507309b9bf4e8a93bc7cb038767abd
     hooks:
       - id: envguard-validate
         args: [--env, demo.env, --schema, schema.json, --strict, --fail-on-extra]
