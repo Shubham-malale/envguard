@@ -10,7 +10,7 @@
   "categories": ["Linters"],
   "main": "./extension.js",
   "files": ["extension.js", "LICENSE", "README.md"],
-  "scripts": {"test": "node --test extension.test.js"},
+  "scripts": {"test": "node --test extension.test.js playground.test.js"},
   "activationEvents": ["onStartupFinished"],
   "contributes": {
     "configuration": {

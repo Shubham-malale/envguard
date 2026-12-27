@@ -7,11 +7,20 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Shubham-malale/envguard/blob/main/LICENSE)
 
-[Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/envguard/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/envguard/blob/main/CODE_OF_CONDUCT.md) | [AGENTS.md](https://github.com/Shubham-malale/envguard/blob/main/AGENTS.md)
+**Check .env files before deployment.** Detect missing keys, duplicate definitions and invalid settings locally or in CI. The Python CLI has no runtime dependencies. Reports omit values but can include key names and paths.
 
-**Catch configuration mistakes before a deploy.** Run a zero-runtime-dependency Python CLI in CI and get syntax feedback in VS Code as you type.
+[**Try the interactive demo**](https://shubham-malale.github.io/envguard/#playground) · [Download starter kits](https://shubham-malale.github.io/envguard/#kits) · [Install the CLI](#install-the-cli) · [GitHub Action](#github-action) · [VS Code](#vs-code-extension)
 
-[Try a missing-key check](#catch-a-missing-key-in-a-pull-request) | [GitHub Marketplace](https://github.com/marketplace/actions/envguard-dotenv-validation) | [Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/envguard-local-checks.vsix)
+## Try it without a repository
+
+Choose a [Web API, queue worker or Vite starter](https://shubham-malale.github.io/envguard/#kits). Save both files in an empty folder. In that folder, use Python 3.10+ in a fresh virtual environment.
+
+~~~sh
+python -m pip install envguard-dotenv-check==0.3.4
+envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json
+~~~
+
+The check exits 0. In the Web API kit, set PORT to 70000 to see exit 1. Add a second PORT line to see exit 2. The [browser sandbox](https://shubham-malale.github.io/envguard/#playground) demonstrates these cases with dummy data. Use the Python CLI for the full check.
 
 ## Bring a local .env up to date
 
@@ -255,3 +264,6 @@ Check existing names before upgrading. Forced generation replaces the destinatio
 
 Run `python -m unittest discover -v` to test changes. See [contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md).
 
+## Project resources
+
+[Contributing](https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md) | [Security](https://github.com/Shubham-malale/envguard/blob/main/SECURITY.md) | [Changelog](https://github.com/Shubham-malale/envguard/blob/main/CHANGELOG.md) | [Code of Conduct](https://github.com/Shubham-malale/envguard/blob/main/CODE_OF_CONDUCT.md) | [AGENTS.md](https://github.com/Shubham-malale/envguard/blob/main/AGENTS.md)
