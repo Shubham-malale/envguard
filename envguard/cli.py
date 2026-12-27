@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -50,6 +51,11 @@ def parse_env_file(
     except OSError as exc:
         raise EnvGuardError(f"Could not read file: {path}") from exc
 
+    return _parse_text(content, str(path), strict=strict, allow_export=allow_export)
+
+
+def _parse_text(content: str, path: str, *, strict: bool, allow_export: bool,
+                single_line: bool = False) -> Dict[str, str]:
     values: Dict[str, str] = {}
     for line_no, raw_line in enumerate(content.splitlines(), start=1):
         line = raw_line.strip()
@@ -68,6 +74,8 @@ def parse_env_file(
         val = val.strip()
         if len(val) >= 2 and val[0] == val[-1] and val[0] in {'"', "'"}:
             val = val[1:-1]
+        elif single_line and val.startswith(("'", '"')):
+            raise EnvGuardValueError(f"Unclosed quoted value in {path} at line {line_no}")
         if not key:
             raise EnvGuardValueError(f"Empty key in {path} at line {line_no}")
         if not KEY.fullmatch(key):
@@ -284,6 +292,88 @@ def cmd_diff(args: argparse.Namespace) -> int:
     return code
 
 
+def _sync_read(path: Path, label: str, allow_export: bool, *, optional=False):
+    """Read a regular file and retain its exact bytes for the pre-write check."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        if optional:
+            return {}, b"", None
+        raise EnvGuardError("Example file not found") from None
+    if not stat.S_ISREG(info.st_mode) or path.is_symlink():
+        raise EnvGuardError(f"Expected a regular, non-symlink {label} file")
+    if optional and info.st_nlink != 1:
+        raise EnvGuardError("Refusing a hard-linked target")
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise EnvGuardError(f"Invalid UTF-8 in {label}") from None
+    if re.search(r"[\x00\x0b\x0c\x1c-\x1e\x85\u2028\u2029]", text):
+        raise EnvGuardError(f"Unsupported control character in {label}")
+    data = _parse_text(text, label, strict=True, allow_export=allow_export, single_line=True)
+    return data, raw, info
+
+
+def _append_placeholders(path: Path, raw: bytes, info, keys: List[str]) -> None:
+    """Append only new ASCII assignments. Never rewrite existing bytes."""
+    first = re.search(rb"\r\n?|\n", raw)
+    newline = first.group() if first else b"\n"
+    prefix = b"" if raw in (b"", b"\xef\xbb\xbf") or raw.endswith((b"\n", b"\r")) else newline
+    block = prefix + b"".join(key.encode("ascii") + b"=" + newline for key in keys)
+    flags = os.O_RDWR | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    if info is None:
+        flags |= os.O_CREAT | os.O_EXCL
+    with os.fdopen(os.open(path, flags, 0o600), "a+b") as stream:
+        current = os.fstat(stream.fileno())
+        stream.seek(0)
+        if (not stat.S_ISREG(current.st_mode) or current.st_nlink != 1
+                or not os.path.samestat(current, path.lstat())
+                or (info is not None and not os.path.samestat(current, info))
+                or stream.read() != raw):
+            raise EnvGuardError("Target changed during sync. Preview again.")
+        stream.seek(0, os.SEEK_END)
+        stream.write(block)
+
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    """Preview missing keys, optionally append blanks, and report unfilled keys."""
+    example, target = Path(args.example), Path(args.env)
+    try:
+        expected, _, source_info = _sync_read(example, "example", args.allow_export)
+        if not expected:
+            raise EnvGuardError("The example must contain at least one key")
+        actual, raw, info = _sync_read(target, "target", args.allow_export, optional=True)
+        if info is not None and os.path.samestat(info, source_info):
+            raise EnvGuardError("Example and target must be different files")
+        missing = [key for key in expected if key not in actual]
+        added = []
+        if args.apply and missing:
+            _append_placeholders(target, raw, info, missing)
+            added, missing = missing, []
+            actual.update(dict.fromkeys(added, ""))
+    except OSError:
+        raise EnvGuardError("Cannot sync files. Check paths, permissions and target contents.") from None
+
+    empty = [key for key in expected if key in actual and not actual[key].strip()]
+    code = int(bool(missing or empty))
+    groups = {"missing": missing, "added": added, "empty": empty}
+    if args.json:
+        if args.counts:
+            return report(args, code, counts={k: len(v) for k, v in groups.items()})
+        return report(args, code, **groups)
+    for label, keys in groups.items():
+        if keys:
+            print(f"{label.capitalize()}: " + (str(len(keys)) if args.counts else ", ".join(keys)))
+    if missing:
+        print("Preview only. Run sync with --apply to append empty assignments.")
+    if empty:
+        print("Fill empty values locally before deployment.")
+    if not code:
+        print("OK: all example keys have nonempty values.")
+    return code
+
+
 def infer_type(value: str) -> str:
     """Infer only unambiguous syntax. Never store the example value."""
     if value.lower() in {"yes", "no", "true", "false"}:
@@ -360,6 +450,19 @@ def build_parser() -> argparse.ArgumentParser:
         "--example", default=".env.example", help="Path to .env.example file"
     )
     p_diff.set_defaults(func=cmd_diff)
+
+    p_sync = subparsers.add_parser(
+        "sync", allow_abbrev=False,
+        help="Preview missing keys or append blank assignments to a local file",
+        description="Every example key must be nonempty. Exit 1 until filled. Duplicates fail.",
+    )
+    p_sync.add_argument("--env", default=".env", help="Local target (default .env)")
+    p_sync.add_argument("--example", default=".env.example", help="Read key names from this file")
+    p_sync.add_argument("--apply", action="store_true", help="Create or append blank keys only")
+    p_sync.add_argument("--counts", action="store_true", help="Omit key names from the report")
+    p_sync.add_argument("--allow-export", action="store_true", help="Allow export KEY=value lines")
+    p_sync.add_argument("--json", action="store_true", help="Emit one JSON report")
+    p_sync.set_defaults(func=cmd_sync)
 
     p_init = subparsers.add_parser(
         "init", help="Generate a JSON schema from .env.example"

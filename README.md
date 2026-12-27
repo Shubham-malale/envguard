@@ -13,6 +13,19 @@
 
 [Try a missing-key check](#catch-a-missing-key-in-a-pull-request) | [GitHub Marketplace](https://github.com/marketplace/actions/envguard-dotenv-validation) | [Documentation and examples](https://shubham-malale.github.io/envguard/) | [PyPI](https://pypi.org/project/envguard-dotenv-check/) | [Release and checksums](https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4) | [Install in VS Code](https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks) | [Offline VSIX](https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/envguard-local-checks.vsix)
 
+## Bring a local .env up to date
+
+A teammate added a required setting to `.env.example`. Preview missing names, then append only blank assignments. Existing values and comments stay in place. **Available from main**, separate from the v0.3.4 PyPI release.
+
+~~~sh
+git clone https://github.com/Shubham-malale/envguard.git
+cd envguard
+python -m envguard sync --example examples/demo.env --env .env.sync-demo
+python -m envguard sync --example examples/demo.env --env .env.sync-demo --apply
+~~~
+
+Use a new scratch filename. Both commands above exit with 1 on a fresh run. The preview writes nothing. The second command adds empty assignments for PORT, MODE, DEBUG and API_URL. Fill them with dummy values from the [sample](https://github.com/Shubham-malale/envguard/blob/main/examples/demo.env), then rerun the preview for exit 0. [See the sync guide](https://github.com/Shubham-malale/envguard/blob/main/SYNC.md) for installation, CI and safety details.
+
 ## Check several environments in one run
 
 [EnvGuard Matrix](https://github.com/Shubham-malale/envguard/blob/main/MATRIX.md) checks multiple files against one schema. Try it from a checkout of the main branch with Python 3.10+. The first sample passes. The second has an out-of-range port and a missing URL.
@@ -45,6 +58,7 @@ If a file defines both `export PORT=8080` and `PORT=9090`, strict checks still r
 
 | Goal | Tool | Example |
 | --- | --- | --- |
+| Fill gaps after a teammate changes the template | [Sync](#bring-a-local-env-up-to-date) | Preview new names and add blanks locally |
 | Find a duplicate key while typing | [VS Code extension](#vs-code-extension) | Two PORT entries in one file |
 | Check types and limits | [Python CLI](#install-the-cli) | Reject PORT=70000 with the sample schema |
 | Catch a missing key in a pull request | [GitHub Action](#github-action) | Compare a sanitized test fixture with .env.example using diff mode |
@@ -177,7 +191,7 @@ For an offline install, use the wheel from the GitHub release in a clean virtual
 | validate | --env, --schema | Checks required values, types and constraints |
 | diff | --env, --example | Fails on missing keys and reports extras |
 
-All commands accept `--strict` to reject duplicate dotenv keys (otherwise last wins), `--json` for one stdout report after argument parsing, and `--allow-export` to accept shell-style `export KEY=value` lines. Add `--fail-on-extra` to validate or diff to reject unexpected keys. Paths default to .env, .env.example and .env.schema.json.
+The three commands above accept `--strict` to reject duplicate dotenv keys (otherwise last wins), `--json` for one stdout report after argument parsing, and `--allow-export` to accept shell-style `export KEY=value` lines. Add `--fail-on-extra` to validate or diff to reject unexpected keys. Paths default to .env, .env.example and .env.schema.json.
 
 ## Schema reference
 
