@@ -64,6 +64,25 @@ function inspectSample(text, kit) {
     next: kit.sample.split("\n").slice(0, -1).join("\n")};
 }
 
+const recipes = {
+  starter: ["validate", "demo.env", "schema.json",
+    "Check the starter data against its schema. Change the rules and placeholders together as your app evolves."],
+  diff: ["diff", "ci.env", ".env.example",
+    "Compare names only. Both files must have the same keys. Empty template values are fine. To track .env.example, check your ignore rules first."],
+  schema: ["validate", "ci.env", ".env.schema.json",
+    "Check types, required values and bounds. Commit the schema with a sanitized ci.env. Verify both files are tracked."]
+};
+
+function setupFor(template, id) {
+  const [mode, file, reference, note] = recipes[id];
+  const flag = mode === "diff" ? "--example" : "--schema";
+  const workflow = template.replace("mode: 'validate'", "mode: '" + mode + "'")
+    .replace("file: 'demo.env'", "file: '" + file + "'")
+    .replace("reference: 'schema.json'", "reference: '" + reference + "'");
+  const local = ["envguard", mode, "--env", file, flag, reference, "--strict", "--fail-on-extra", "--json"];
+  return {workflow, local: local.join(" "), note};
+}
+
 function showDemo() {
   const byId = id => document.getElementById(id);
   const all = selector => document.querySelectorAll(selector);
@@ -100,19 +119,34 @@ function showDemo() {
     byId("fixture").textContent = kit.sample + "\n";
     byId("rules").textContent = JSON.stringify(kit.schema, null, 2) + "\n";
     byId("kitnote").textContent = kit.note;
+    const bundle = byId("bundle");
+    bundle.href = "envguard-" + id + ".zip";
+    const label = document.querySelector('[data-kit="' + id + '"]').textContent;
+    bundle.textContent = "Download " + label + " kit ↓";
     all("[data-kit]").forEach(el => el.setAttribute("aria-pressed", String(el.dataset.kit === id)));
   }
   all("[data-kit]").forEach(el => el.onclick = () => chooseKit(el.dataset.kit));
   chooseKit("api");
 
+  const originalWorkflow = byId("workflow").textContent;
+  function switchRecipe() {
+    const setup = setupFor(originalWorkflow, byId("recipe").value);
+    byId("workflow").textContent = setup.workflow;
+    byId("local-command").textContent = setup.local;
+    byId("recipe-note").textContent = setup.note;
+  }
+  byId("recipe").onchange = switchRecipe;
+  switchRecipe();
+
   all("[data-save]").forEach(button => {
     button.onclick = () => {
       const name = button.dataset.save;
-      const isEnv = name === "fixture";
-      const blob = new Blob([byId(name).textContent], {type: isEnv ? "text/plain" : "application/json"});
+      const files = {fixture: "demo.env", rules: "schema.json", workflow: "envguard.yml"};
+      const body = byId(name).textContent.trimEnd() + "\n";
+      const blob = new Blob([body], {type: name === "rules" ? "application/json" : "text/plain"});
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = isEnv ? "demo.env" : "schema.json";
+      a.download = files[name];
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     };
@@ -140,4 +174,4 @@ function showDemo() {
 }
 
 if (typeof document !== "undefined") showDemo();
-if (typeof module !== "undefined") module.exports = {inspectSample};
+if (typeof module !== "undefined") module.exports = {inspectSample, setupFor};
