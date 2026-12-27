@@ -11,16 +11,25 @@
 
 [**Try the interactive demo**](https://shubham-malale.github.io/envguard/#playground) · [Download starter kits](https://shubham-malale.github.io/envguard/#kits) · [Install the CLI](#install-the-cli) · [GitHub Action](#github-action) · [VS Code](#vs-code-extension)
 
-## Try it without a repository
+## Start in a real project
 
-Choose a [Web API, queue worker or Vite starter](https://shubham-malale.github.io/envguard/#kits). Save both files in an empty folder. In that folder, use Python 3.10+ in a fresh virtual environment.
+| Your starting point | What to use |
+| --- | --- |
+| No example files yet | Download the [Web API](https://shubham-malale.github.io/envguard/envguard-api.zip), [queue worker](https://shubham-malale.github.io/envguard/envguard-worker.zip) or [Vite frontend](https://shubham-malale.github.io/envguard/envguard-frontend.zip) ZIP |
+| A tracked .env.example | [Choose Template](https://shubham-malale.github.io/envguard/#ci) to compare key names against a sanitized ci.env |
+| A JSON schema | [Choose Schema](https://shubham-malale.github.io/envguard/#ci) to check ci.env against .env.schema.json |
+| Checks before every commit | [Install the pre-commit hook](#pre-commit-hook) |
+
+Each ZIP includes two synthetic files, a pull request workflow and SETUP.md. Extract it into an empty directory first. In a fresh Python 3.10+ virtual environment, run these commands from that directory.
 
 ~~~sh
 python -m pip install envguard-dotenv-check==0.3.4
 envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json
 ~~~
 
-The check exits 0. In the Web API kit, set PORT to 70000 to see exit 1. Add a second PORT line to see exit 2. The [browser sandbox](https://shubham-malale.github.io/envguard/#playground) demonstrates these cases with dummy data. Use the Python CLI for the full check.
+The check exits 0. Add `EXTRA_SETTING=test` to demo.env for exit 1. Remove it and verify exit 0 again. Adapt the schema and dummy data to your project. Review and merge the files on a branch, including the hidden `.github/workflows/envguard.yml`. Keep private settings out of Git. The workflow checks the committed fixture on pull requests.
+
+**Trying this with your stack?** [Tell us where setup got confusing](https://github.com/Shubham-malale/envguard/discussions/15) or [find a first contribution](https://github.com/Shubham-malale/envguard/contribute). Only share synthetic examples.
 
 ## Bring a local .env up to date
 
@@ -235,18 +244,28 @@ The action defaults to strict validation. Set mode to diff for a key-only compar
 
 ## Pre-commit hook
 
-Add this to `.pre-commit-config.yaml` to run EnvGuard before committing:
+With [pre-commit](https://pre-commit.com/) installed, add this entry to `.pre-commit-config.yaml`. Merge it under your existing repos list if you have one. This version checks a tracked dummy fixture, so it also works in a fresh clone.
 
 ~~~yaml
 repos:
   - repo: https://github.com/Shubham-malale/envguard
-    rev: v0.3.4  # pin to a release tag or commit SHA
+    rev: 474a90ba9d81f8288c6b0a68b7c6cc25f1968c4f
     hooks:
-      - id: envguard-diff
-        args: [--example, .env.example, --env, .env, --strict, --fail-on-extra]
+      - id: envguard-validate
+        args: [--env, demo.env, --schema, schema.json, --strict, --fail-on-extra]
 ~~~
 
-(Switch `id` to `envguard-validate` when validating against `.env.schema.json`.)
+~~~sh
+pre-commit install
+pre-commit run envguard-validate --all-files
+~~~
+
+For a names-only comparison, replace the hook entry with the following and run `pre-commit run envguard-diff --all-files`. Both files must be tracked and contain only dummy data.
+
+~~~yaml
+      - id: envguard-diff
+        args: [--env, ci.env, --example, .env.example, --strict, --fail-on-extra]
+~~~
 
 ## CI contract
 

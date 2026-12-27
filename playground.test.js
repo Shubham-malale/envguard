@@ -1,10 +1,27 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {readFileSync} = require("node:fs");
-const {inspectSample} = require("./docs/playground");
+const {inspectSample, setupFor} = require("./docs/playground");
 const html = readFileSync("docs/index.html", "utf8");
 const {api} = JSON.parse(html.split('<script id="presets" type="application/json">')[1].split("</script>")[0]);
 const inspect = text => inspectSample(text, api);
+
+test("the workflow selector keeps the local command and CI inputs aligned", () => {
+  const template = html.split('<pre id="workflow">')[1].split("</pre>")[0];
+  for (const [id, mode, file, flag, ref] of [
+    ["starter", "validate", "demo.env", "--schema", "schema.json"],
+    ["diff", "diff", "ci.env", "--example", ".env.example"],
+    ["schema", "validate", "ci.env", "--schema", ".env.schema.json"]
+  ]) {
+    const {workflow, local} = setupFor(template, id);
+    assert.ok(html.includes('<option value="' + id + '">'));
+    assert.ok(workflow.includes("mode: '" + mode + "'"));
+    assert.ok(workflow.includes("file: '" + file + "'"));
+    assert.ok(workflow.includes("reference: '" + ref + "'"));
+    assert.ok(workflow.includes("fail-on-extra: 'true'"));
+    assert.equal(local, ["envguard", mode, "--env", file, flag, ref, "--strict", "--fail-on-extra", "--json"].join(" "));
+  }
+});
 
 test("missing keys need an explicit fill after the blank is added", () => {
   const missing = inspect(api.sample.split("\n").slice(0, -1).join("\n"));
