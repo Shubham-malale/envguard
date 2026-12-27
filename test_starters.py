@@ -2,11 +2,16 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 
+from build_starters import bundles, WORKFLOW
 from envguard.cli import main
 
 
@@ -54,3 +59,39 @@ class StarterTests(unittest.TestCase):
         example = ROOT / "examples"
         self.assertEqual(self.kits["api"]["sample"], (example / "demo.env").read_text().strip())
         self.assertEqual(self.kits["api"]["schema"], json.loads((example / "schema.json").read_text()))
+
+    def test_downloads_match_page_and_run_in_a_fresh_checkout(self):
+        for path, contents in bundles():
+            with self.subTest(path=path.name), tempfile.TemporaryDirectory() as temp:
+                self.assertTrue(path.is_file(), "Run python build_starters.py")
+                self.assertEqual(path.read_bytes(), contents, "Run python build_starters.py")
+                with ZipFile(path) as archive:
+                    self.assertEqual(sorted(archive.namelist()),
+                                     sorted(["demo.env", "schema.json", WORKFLOW, "SETUP.md"]))
+                    self.assertIsNone(archive.testzip())
+                    archive.extractall(temp)
+                workflow = (Path(temp) / WORKFLOW).read_text(encoding="utf-8")
+                self.assertIn("pull_request:", workflow)
+                self.assertIn("contents: read", workflow)
+                self.assertIn("persist-credentials: false", workflow)
+                self.assertNotIn("pull_request_target", workflow)
+                self.assertNotIn("secrets.", workflow)
+                self.assertEqual(len(re.findall(r"uses: [\w/-]+@[a-f0-9]{40}\b", workflow)), 3)
+                inputs = dict(re.findall(r"^          ([\w-]+): '([^']+)'$", workflow, re.M))
+                self.assertEqual(inputs["mode"], "validate")
+                self.assertEqual(inputs["file"], "demo.env")
+                self.assertEqual(inputs["reference"], "schema.json")
+                self.assertEqual(inputs["fail-on-extra"], "true")
+                fixture = Path(temp) / inputs["file"]
+                original = fixture.read_bytes()
+                env = {k: v for k, v in os.environ.items() if not k.startswith("EG_")}
+                env.update(GITHUB_WORKSPACE=temp, EG_MODE=inputs["mode"], EG_FILE=inputs["file"],
+                           EG_REFERENCE=inputs["reference"], EG_EXTRA=inputs["fail-on-extra"])
+                for suffix, code in [(b"", 0), (b"EXTRA_SETTING=private-marker\n", 1),
+                                     (original, 2), (b"", 0)]:
+                    fixture.write_bytes(original + suffix)
+                    proc = subprocess.run([sys.executable, "-I", str(ROOT / "action_runner.py")],
+                                          cwd=temp, env=env, text=True, capture_output=True, timeout=20)
+                    self.assertNotIn("private-marker", proc.stdout + proc.stderr)
+                    self.assertEqual(proc.returncode, code)
+                    self.assertEqual(json.loads(proc.stdout)["exit_code"], code)

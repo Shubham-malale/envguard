@@ -73,14 +73,21 @@ envguard validate --strict --fail-on-extra</pre>
   </div></div>
   <section class="wrap" id="kits">
     <div class="eyebrow">02 &nbsp; / &nbsp; Starter kits</div>
-    <h2>Start with a working pair</h2>
-    <p>Choose an example and save both files together. Each pair is tested against the Python CLI. Downloads always use the original sample data.</p>
+    <h2>Take a working check into your repo</h2>
+    <p>Choose a stack. Get the sample, schema, GitHub Actions workflow and setup guide in one ZIP. The two sample files are also available separately. Downloads always use the original dummy data.</p>
     <div class="row kitbar" role="group" aria-label="Choose a starter kit">
       <button data-kit="api" aria-pressed="true">Web API</button>
       <button data-kit="worker" aria-pressed="false">Queue worker</button>
       <button data-kit="frontend" aria-pressed="false">Vite frontend</button>
     </div>
     <p id="kitnote" aria-live="polite"></p>
+    <div class="row actions">
+      <a id="bundle" class="primary" href="envguard-api.zip" download>Download Web API kit ↓</a>
+      <a class="under" href="#ci">I already have a template →</a>
+    </div>
+    <details><summary>What should I commit?</summary>
+      <p>Extract into an empty directory. Read SETUP.md and run the local check. Adapt the sample to your own settings with made-up values, then review and copy the two files and the hidden .github/workflows/envguard.yml into a branch. Merge existing files by hand to avoid overwriting them. The workflow checks committed fixtures, never your private deployment environment.</p>
+    </details>
     <div class="pair">
       <div><div class="codehead"><strong>demo.env</strong><button data-save="fixture">Download demo.env ↓</button></div><pre id="fixture"></pre></div>
       <div><div class="codehead"><strong>schema.json</strong><button data-save="rules">Download schema.json ↓</button></div><pre id="rules"></pre></div>
@@ -106,30 +113,50 @@ python -m envguard sync --example examples/demo.env --env .env.sync-demo</pre>
   </section></div>
   <section class="wrap split" id="ci">
     <div><div class="eyebrow">04 &nbsp; / &nbsp; Automation</div>
-      <h2>Check pull requests</h2>
-      <p>Save the workflow as <code>.github/workflows/env.yml</code>. Commit the two sanitized starter files at the root of your repository. The Action runs the bundled CLI with strict checks.</p>
-      <p>Use <code>mode: diff</code> with a placeholder example as the reference for key-only comparisons. Both files must be inside the checkout.</p>
+      <h2>Check every pull request</h2>
+      <p>Pick the files you already track. Save the workflow as <code>.github/workflows/envguard.yml</code>. Use only synthetic, committed fixtures. Never commit your local .env.</p>
+      <label for="recipe"><strong>Which files do you have?</strong></label>
+      <select id="recipe">
+        <option value="starter">Starter kit · demo.env + schema.json</option>
+        <option value="diff">Template · .env.example + ci.env</option>
+        <option value="schema">Schema · .env.schema.json + ci.env</option>
+      </select>
+      <p id="recipe-note" aria-live="polite">Check the starter data against its schema. Change the rules and placeholders together as your app evolves.</p>
+      <div class="row actions">
+        <button class="primary" data-save="workflow">Download envguard.yml ↓</button>
+        <a href="#local">Run locally ↓</a>
+      </div>
+      <details id="local" open><summary>Test before pushing</summary>
+        <p>After installing the CLI, run this from your repository root. Add an unexpected key to the dummy fixture to see exit 1, then remove it for exit 0.</p>
+        <pre id="local-command">envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
+      </details>
       <a href="https://github.com/marketplace/actions/envguard-dotenv-validation">GitHub Marketplace ↗</a>
     </div>
-    <div><div class="codehead"><strong>env.yml</strong><button data-copy="workflow">Copy workflow</button></div>
-<pre id="workflow">name: Check configuration
-on: [push, pull_request]
+    <div><div class="codehead"><strong>envguard.yml</strong><button data-copy="workflow">Copy workflow</button></div>
+<pre id="workflow">name: EnvGuard
+on:
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  validate:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
-      - uses: Shubham-malale/envguard@v0.3.4
+      - uses: Shubham-malale/envguard@474a90ba9d81f8288c6b0a68b7c6cc25f1968c4f
         with:
-          file: demo.env
-          reference: schema.json</pre>
+          mode: 'validate'
+          file: 'demo.env'
+          reference: 'schema.json'
+          fail-on-extra: 'true'</pre>
+      <p class="note">The ZIP includes the starter workflow. This selector changes the separate YAML download and local command. All three actions use fixed commits.</p>
     </div>
   </section>
   <section class="wrap split" id="editor">
@@ -143,7 +170,7 @@ jobs:
     </div>
   </section>
 </main>
-<footer class="wrap"><strong>EnvGuard</strong><a href="https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/Shubham-malale/envguard/security/policy">Security policy</a><a href="https://github.com/Shubham-malale/envguard/actions">Test results</a></footer>
+<footer class="wrap"><strong>EnvGuard</strong><a href="https://github.com/Shubham-malale/envguard/discussions/15">Share setup feedback</a><a href="https://github.com/Shubham-malale/envguard/contribute">Find a first issue</a><a href="https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/Shubham-malale/envguard/security/policy">Security policy</a><a href="https://github.com/Shubham-malale/envguard/actions">Test results</a></footer>
 <script id="presets" type="application/json">
 {
   "api": {
