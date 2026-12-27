@@ -78,6 +78,7 @@ envguard validate --strict --fail-on-extra</pre>
     <div class="row kitbar" role="group" aria-label="Choose a starter kit">
       <button data-kit="api" aria-pressed="true">Web API</button>
       <button data-kit="worker" aria-pressed="false">Queue worker</button>
+      <button data-kit="postgres" aria-pressed="false">PostgreSQL</button>
       <button data-kit="frontend" aria-pressed="false">Vite frontend</button>
     </div>
     <p id="kitnote" aria-live="polite"></p>
@@ -191,6 +192,15 @@ jobs:
       "CONCURRENCY": {"type":"int","required":true,"min":1,"max":32},
       "RETRIES": {"type":"int","required":true,"min":0,"max":10},
       "DRY_RUN": {"type":"bool","required":true}
+    }
+  },
+  "postgres": {
+    "note": "Validate the PostgreSQL host, port and database name. Keep credentials outside this sample.",
+    "sample": "PGHOST=localhost\nPGPORT=5432\nPGDATABASE=example_db",
+    "schema": {
+      "PGHOST": {"required":true},
+      "PGPORT": {"type":"int","required":true,"min":1,"max":65535},
+      "PGDATABASE": {"required":true}
     }
   },
   "frontend": {
