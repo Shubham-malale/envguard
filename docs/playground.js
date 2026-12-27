@@ -79,7 +79,7 @@ function setupFor(template, id) {
   const workflow = template.replace("mode: 'validate'", "mode: '" + mode + "'")
     .replace("file: 'demo.env'", "file: '" + file + "'")
     .replace("reference: 'schema.json'", "reference: '" + reference + "'");
-  const local = ["envguard", mode, "--env", file, flag, reference, "--strict", "--fail-on-extra", "--json"];
+  const local = ["python", "-m", "envguard", mode, "--env", file, flag, reference, "--strict", "--fail-on-extra", "--json"];
   return {workflow, local: local.join(" "), note};
 }
 
