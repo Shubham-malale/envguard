@@ -1,31 +1,118 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EnvGuard | Validate dotenv files before deployment</title>
-<meta name="description" content="Validate .env files with a Python CLI, a GitHub Action and local VS Code diagnostics. Try three examples without uploading credentials.">
-<style>
-*{box-sizing:border-box}body{margin:auto;background:#f8faf7;color:#102f2c;font:17px/1.55 system-ui,sans-serif;max-width:1110px;padding:0 5%}header,nav,.row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}header{justify-content:space-between;padding:24px 0;border-bottom:1px solid #cbdcd3}strong{font-size:21px;letter-spacing:-.7px}a{color:#00675b;text-underline-offset:4px}nav a{text-decoration:none;font-size:15px;font-weight:600}main{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:64px 0}h1,h2{line-height:1.06;letter-spacing:-.05em;margin:15px 0}h1{font-size:clamp(38px,5vw,62px)}h2{font-size:34px}small{font:600 13px monospace;letter-spacing:.08em;color:#077266}article,pre{background:#102f2c;color:#e0f7eb;border-radius:16px;padding:22px;min-width:0}pre,code{font:14px/1.65 ui-monospace,monospace}pre{overflow:auto}article pre{padding:12px 0;margin:0}article small{color:#92eac7}button,.cta{font:600 14px system-ui;border:1px solid #5c8279;border-radius:8px;background:transparent;color:#effff6;cursor:pointer;padding:10px 14px;text-decoration:none}button[aria-pressed=true],.cta{background:#a5f3ca;color:#10372d;border-color:#a5f3ca}.row{gap:8px;margin:20px 0}output{display:block;border-top:1px solid #54746c;padding-top:15px;font:14px/1.6 monospace;min-height:62px;overflow-wrap:anywhere}section,footer{border-top:1px solid #cbdcd3;padding:32px 0}section p{max-width:75ch}footer{font-size:14px}summary{cursor:pointer;font-weight:600;padding:10px 0}details{border-bottom:1px solid #dae4de}a:hover{text-decoration:underline}@media(max-width:780px){main{grid-template-columns:minmax(0,1fr);padding:30px 0;gap:20px}nav{gap:12px}article,pre{padding:16px}header{gap:10px}}
-</style></head><body>
-<header><strong>✓ EnvGuard</strong><nav><a href="#start">Quickstart</a><a href="#ci">GitHub Action</a><a href="#editor">VS Code</a><a href="https://github.com/Shubham-malale/envguard">GitHub ↗</a></nav></header>
-<main><div><small>PYTHON 3.10+ / MIT</small><h1>Catch .env mistakes before deploy.</h1><p>Check required settings, types and unexpected keys with a Python CLI that has no runtime dependencies.</p><div class="row"><a class="cta" href="#start">Run the example ↓</a> &nbsp; <a href="https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4">Download v0.3.4</a></div></div>
-<article><small>EXAMPLE OUTPUT / STRICT MODE</small><div class="row"><button aria-pressed="true">Valid</button><button aria-pressed="false">Invalid port</button><button aria-pressed="false">Duplicate</button></div><pre id="sample">PORT=8080
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Try a dotenv validator in the browser. Get tested sample configurations, sync missing keys and check types in GitHub Actions with EnvGuard.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>EnvGuard · Check .env files before deployment</title>
+  <link rel="stylesheet" href="site.css">
+  <script defer src="playground.js"></script>
+</head>
+<body>
+<header class="wrap nav">
+  <a class="brand" href="#top" aria-label="EnvGuard home">
+    <svg width="33" height="36" aria-hidden="true" viewBox="0 0 36 39">
+      <path fill="#134c3c" d="M18 1 34 7v12q-1 12-16 19Q3 31 2 19V7z"/>
+      <path stroke="#c3fb93" stroke-width="3.5" d="m10 18 6 6 10-12" fill="none"/>
+    </svg>EnvGuard
+  </a>
+  <nav aria-label="Primary">
+    <a href="#start">CLI</a><a href="#kits">Starter kits</a><a href="#ci">GitHub Action</a>
+    <a href="#editor">VS Code</a><a class="repo" href="https://github.com/Shubham-malale/envguard">GitHub ↗</a>
+  </nav>
+</header>
+<main id="top">
+  <section class="wrap hero" aria-labelledby="headline">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Python 3.10+ &nbsp; / &nbsp; MIT license</div>
+      <h1 id="headline">Catch <em>.env</em> errors<br>before deploy.</h1>
+      <p>Spot missing settings, invalid ports and duplicate keys. Run the same checks locally and in CI without printing configuration values.</p>
+      <div class="row"><a class="primary" href="#start">Install the CLI <span>↓</span></a><a class="under" href="#kits">Get a starter kit</a></div>
+      <p class="note">No runtime dependencies. No account needed.</p>
+    </div>
+    <div class="lab" id="playground">
+      <div class="labhead"><strong>Try a sample</strong><button class="reset" type="button" id="reset">↻ Reset</button></div>
+      <div class="row choices" role="group" aria-label="Choose an example">
+        <button data-case="port" aria-pressed="true">Bad port</button>
+        <button data-case="missing" aria-pressed="false">Missing key</button>
+        <button data-case="duplicate" aria-pressed="false">Duplicate</button>
+        <button data-case="valid" aria-pressed="false">Valid</button>
+      </div>
+      <label for="sample">demo.env <span>· Edit the sample below</span></label>
+      <textarea id="sample" aria-describedby="safe" rows="4" wrap="off" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="4000">PORT=70000
 MODE=dev
-API_URL=https://example.org</pre><output aria-live="polite">Exit 0 · All checks passed</output></article></main>
-<section id="start"><small>01 / QUICKSTART</small><h2>Run the checks locally</h2><p>Use a fresh virtual environment. The distribution is <a href="https://pypi.org/project/envguard-dotenv-check/">envguard-dotenv-check</a>. Its command is <code>envguard</code>.</p>
-<pre>python -m pip install envguard-dotenv-check==0.3.4
-envguard --version</pre>
-<p>Use these sample files to test success, invalid values and malformed input without any real credentials.</p>
-<pre>git clone https://github.com/Shubham-malale/envguard.git
+DEBUG=false
+API_URL=https://example.org</textarea>
+      <div class="result" role="status" aria-live="polite" aria-atomic="true">
+        <span id="exit">Exit 1</span><span id="message">PORT must be between 1 and 65535.</span>
+      </div>
+      <button class="repair" id="repair">Fix sample port →</button>
+      <p class="note" id="safe">Local browser demo with a fixed schema. Use dummy data only.</p>
+      <noscript>Enable JavaScript to edit the demo, or use the CLI below.</noscript>
+    </div>
+  </section>
+  <div class="band"><div class="wrap">
+    <section id="start" class="split">
+      <div><div class="eyebrow">01 &nbsp; / &nbsp; Quickstart</div>
+        <h2>Run your first check</h2>
+        <p>Install the <a href="https://pypi.org/project/envguard-dotenv-check/">Python package</a> inside a fresh virtual environment. Download both files from a starter kit into the same directory and run the check there.</p>
+        <p class="note">Exit 0 means the check passed. Exit 1 indicates a mismatch. Exit 2 indicates an input, usage or execution error.</p>
+      </div>
+      <div>
+        <div class="codehead"><strong>Terminal</strong><button data-copy="install">Copy commands</button></div>
+        <pre id="install">python -m pip install envguard-dotenv-check==0.3.4
+envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
+        <details><summary>Already have a .env.example?</summary>
+          <p>Use a placeholder-only example. Generate a schema, then review its types and required keys before checking your local .env.</p>
+          <pre>envguard init --infer --strict
+envguard validate --strict --fail-on-extra</pre>
+        </details>
+      </div>
+    </section>
+  </div></div>
+  <section class="wrap" id="kits">
+    <div class="eyebrow">02 &nbsp; / &nbsp; Starter kits</div>
+    <h2>Start with a working pair</h2>
+    <p>Choose an example and save both files together. Each pair is tested against the Python CLI. Downloads always use the original sample data.</p>
+    <div class="row kitbar" role="group" aria-label="Choose a starter kit">
+      <button data-kit="api" aria-pressed="true">Web API</button>
+      <button data-kit="worker" aria-pressed="false">Queue worker</button>
+      <button data-kit="frontend" aria-pressed="false">Vite frontend</button>
+    </div>
+    <p id="kitnote" aria-live="polite"></p>
+    <div class="pair">
+      <div><div class="codehead"><strong>demo.env</strong><button data-save="fixture">Download demo.env ↓</button></div><pre id="fixture"></pre></div>
+      <div><div class="codehead"><strong>schema.json</strong><button data-save="rules">Download schema.json ↓</button></div><pre id="rules"></pre></div>
+    </div>
+    <p class="note">Keep real credentials out of Git. <a href="https://github.com/Shubham-malale/envguard/tree/main/examples">Browse the original sample on GitHub ↗</a></p>
+  </section>
+  <div class="band"><section class="wrap split" id="sync">
+    <div><div class="eyebrow">03 &nbsp; / &nbsp; From source</div>
+      <h2>Keep local settings intact</h2>
+      <p>A teammate added a key to the template. Preview the gap, then append a blank assignment. Existing comments and values stay in place.</p>
+      <p>Sync treats every template key as mandatory. Exit 1 continues until you fill the blanks. <a href="https://github.com/Shubham-malale/envguard/blob/main/SYNC.md">Read the sync guide ↗</a></p>
+    </div>
+    <div>
+      <div class="codehead"><strong>Preview only</strong><button data-copy="preview">Copy commands</button></div>
+      <pre id="preview">git clone https://github.com/Shubham-malale/envguard.git
 cd envguard
-python test_demo.py
-envguard validate --env examples/demo.env --schema examples/schema.json --strict --json</pre>
-<p>For your project, run <code>envguard init --infer --strict</code> beside a placeholder-only <code>.env.example</code>. Review the generated <code>.env.schema.json</code> before using it. Values like 0, 1 and zero-padded identifiers remain strings.</p>
-<details><summary>How do I restrict a port or deployment mode?</summary><pre>{
-  "PORT": {"required": true, "type": "int", "min": 1, "max": 65535},
-  "MODE": {"enum": ["dev", "test", "prod"]}
-}</pre><p>See the <a href="https://github.com/Shubham-malale/envguard/blob/main/examples/schema.json">full example</a>. Empty optional keys skip type checks. Use required for mandatory values.</p></details>
-<details><summary>What do exit codes mean?</summary><p>0 means success. For 1, correct missing keys, types or extra settings. For 2, check file paths, syntax, duplicate keys in strict mode and schema rules.</p></details>
-<details><summary>What can appear in logs?</summary><p>Diagnostics can show file paths and key names. Keep secrets out of both. The parser expects one KEY=value per line and does not expand shell variables or support multiline values.</p></details></section>
-<section id="ci"><small>02 / AUTOMATION</small><h2>Check every pull request</h2><p><a href="https://github.com/marketplace/actions/envguard-dotenv-validation">View EnvGuard on GitHub Marketplace</a> · <a href="https://github.com/Shubham-malale/envguard/tree/main/examples">Get the sample files</a></p><p>Save as <code>.github/workflows/env.yml</code> in a repository with the two sample files. Adjust the paths for your own sanitized fixtures. Never commit production credentials.</p>
-<pre>name: Check configuration
+python -m envguard sync --example examples/demo.env --env .env.sync-demo</pre>
+      <details><summary>How do I add the blank keys?</summary>
+        <p>Use a fresh demo path. The following command writes to that file. Sync is available from main and is separate from the 0.3.4 release.</p>
+        <pre>python -m envguard sync --example examples/demo.env --env .env.sync-demo --apply</pre>
+      </details>
+    </div>
+  </section></div>
+  <section class="wrap split" id="ci">
+    <div><div class="eyebrow">04 &nbsp; / &nbsp; Automation</div>
+      <h2>Check pull requests</h2>
+      <p>Save the workflow as <code>.github/workflows/env.yml</code>. Commit the two sanitized starter files at the root of your repository. The Action runs the bundled CLI with strict checks.</p>
+      <p>Use <code>mode: diff</code> with a placeholder example as the reference for key-only comparisons. Both files must be inside the checkout.</p>
+      <a href="https://github.com/marketplace/actions/envguard-dotenv-validation">GitHub Marketplace ↗</a>
+    </div>
+    <div><div class="codehead"><strong>env.yml</strong><button data-copy="workflow">Copy workflow</button></div>
+<pre id="workflow">name: Check configuration
 on: [push, pull_request]
 permissions:
   contents: read
@@ -41,32 +128,54 @@ jobs:
           python-version: '3.12'
       - uses: Shubham-malale/envguard@v0.3.4
         with:
-          file: examples/demo.env
-          reference: examples/schema.json</pre>
-<p>Both paths must be inside the checkout. Duplicate and extra keys fail by default. Set <code>fail-on-extra: 'false'</code> to allow extra keys. To compare key names only, set <code>mode: diff</code> and point <code>reference</code> to a sample dotenv file.</p></section>
-<section id="editor"><small>03 / EDITOR</small><h2>Find duplicates as you type</h2><p><a href="https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks">Install EnvGuard Local Checks from the VS Code Marketplace</a>.</p><p>For offline installation, download the <a href="https://github.com/Shubham-malale/envguard/releases/download/v0.3.4/envguard-local-checks.vsix">VSIX package</a> and compare its SHA-256 with the <a href="https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4">release checksums</a>. Choose Extensions → Install from VSIX.</p><p>To test either installation, open examples/demo.env and add a second PORT line. The Problems panel identifies the duplicate. Use the CLI for schema checks.</p></section>
-<footer><a href="https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md">Contribute</a> · <a href="https://github.com/Shubham-malale/envguard/issues">Report a bug</a> · <a href="https://github.com/Shubham-malale/envguard/security/policy">Security policy</a> · <a href="https://github.com/Shubham-malale/envguard/actions">Test results</a></footer>
-<script>const buttons=document.querySelectorAll('article button');const cases=[['8080','Exit 0 · All checks passed'],['70000','Exit 1 · PORT is outside the permitted range'],['8080\nPORT=9000','Exit 2 · Duplicate key on line 2']];buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('#sample').textContent='PORT='+cases[i][0]+'\nMODE=dev\nAPI_URL=https://example.org';document.querySelector('output').textContent=cases[i][1]});
-const labels = ['Copy install commands', 'Copy demo commands', 'Copy workflow'];
-document.querySelectorAll('#start > pre, #ci > pre').forEach((block, index) => {
-  const copy = document.createElement('button');
-  copy.type = 'button';
-  copy.textContent = labels[index];
-  const status = document.createElement('span');
-  status.setAttribute('role', 'status');
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(block.textContent);
-      status.textContent = ' ✓ Copied';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(block);
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      status.textContent = ' Press Ctrl+C or Cmd+C to copy.';
+          file: demo.env
+          reference: schema.json</pre>
+    </div>
+  </section>
+  <section class="wrap split" id="editor">
+    <div><div class="eyebrow">05 &nbsp; / &nbsp; Editor</div><h2>Find duplicates as you type</h2>
+      <p><a href="https://marketplace.visualstudio.com/items?itemName=Shubham-malale.envguard-local-checks">Install in VS Code ↗</a> or use the <a href="https://github.com/Shubham-malale/envguard/releases/tag/v0.3.4">offline VSIX and checksums</a>. Open demo.env and add a duplicate key to see the first definition in Problems.</p>
+    </div>
+    <div>
+      <details><summary>What does the browser check?</summary><p>The sandbox runs a JavaScript approximation of the Web API schema for simple one-line examples. It handles missing, duplicate and unknown names, port bounds, mode, booleans and HTTP(S) URLs. Use the Python CLI for authoritative results. The editor contents stay in memory on this page.</p></details>
+      <details><summary>What goes into the logs?</summary><p>CLI reports can contain key names and paths. Use dummy fixtures in CI. For multiple files, <a href="https://github.com/Shubham-malale/envguard/blob/main/MATRIX.md">Matrix</a> can show counts without names or paths.</p></details>
+      <details><summary>Found a difference or need another kit?</summary><p><a href="https://github.com/Shubham-malale/envguard/issues/new/choose">Send a synthetic example</a> with your platform, command, expected result and actual exit code. Keep credentials and real files private.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><strong>EnvGuard</strong><a href="https://github.com/Shubham-malale/envguard/blob/main/CONTRIBUTING.md">Contribute</a><a href="https://github.com/Shubham-malale/envguard/security/policy">Security policy</a><a href="https://github.com/Shubham-malale/envguard/actions">Test results</a></footer>
+<script id="presets" type="application/json">
+{
+  "api": {
+    "note": "Require a port, deployment mode and HTTP(S) endpoint. The debug switch is optional.",
+    "sample": "PORT=8080\nMODE=dev\nDEBUG=false\nAPI_URL=https://example.org",
+    "schema": {
+      "PORT": {"type":"int","required":true,"min":1,"max":65535},
+      "MODE": {"required":true,"enum":["dev","test","prod"]},
+      "DEBUG": {"type":"bool"},
+      "API_URL": {"type":"url","required":true}
     }
-  };
-  block.before(copy, status);
-});
-</script></body></html>
+  },
+  "worker": {
+    "note": "Limit concurrency and retries for a queue worker, including zero retries.",
+    "sample": "QUEUE=jobs\nCONCURRENCY=4\nRETRIES=0\nDRY_RUN=true",
+    "schema": {
+      "QUEUE": {"required":true},
+      "CONCURRENCY": {"type":"int","required":true,"min":1,"max":32},
+      "RETRIES": {"type":"int","required":true,"min":0,"max":10},
+      "DRY_RUN": {"type":"bool","required":true}
+    }
+  },
+  "frontend": {
+    "note": "Validate public build settings. Keep secrets out of client-side variables.",
+    "sample": "VITE_API_URL=https://example.org\nVITE_STAGE=preview\nVITE_ANALYTICS=false",
+    "schema": {
+      "VITE_API_URL": {"type":"url","required":true},
+      "VITE_STAGE": {"required":true,"enum":["dev","preview","prod"]},
+      "VITE_ANALYTICS": {"type":"bool","required":true}
+    }
+  }
+}
+</script>
+</body>
+</html>
