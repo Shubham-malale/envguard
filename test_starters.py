@@ -40,7 +40,7 @@ class StarterTests(unittest.TestCase):
             self.assertNotIn("private-marker", stream.getvalue())
 
     def test_all_downloads_and_missing_keys(self):
-        self.assertEqual(set(self.kits), {"api", "worker", "frontend"})
+        self.assertEqual(set(self.kits), {"api", "worker", "frontend", "postgres"})
         for name, kit in self.kits.items():
             with self.subTest(kit=name):
                 self.assertIn(f'data-kit="{name}"', self.html)
@@ -54,6 +54,13 @@ class StarterTests(unittest.TestCase):
                                ("frontend", "preview", "private-marker")]:
             kit = self.kits[name]
             self.validate(kit["sample"].replace(old, bad), kit["schema"], 1)
+
+    def test_postgres_port_range(self):
+        kit = self.kits["postgres"]
+        for port, code in [(5432, 0), (1, 0), (65535, 0), (0, 1), (65536, 1)]:
+            with self.subTest(port=port):
+                sample = kit["sample"].replace("PGPORT=5432", f"PGPORT={port}")
+                self.validate(sample, kit["schema"], code)
 
     def test_api_kit_tracks_bundled_example(self):
         example = ROOT / "examples"
