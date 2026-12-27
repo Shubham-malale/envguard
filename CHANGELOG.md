@@ -4,6 +4,8 @@ All notable changes to EnvGuard are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
 - Added an editable browser demo and downloadable CLI-tested starter pairs for Web APIs, queue workers and Vite frontends.
 
 - Added `envguard sync` to preview configuration drift and append missing key names locally. It never imports example values and reports empty settings until they are filled.

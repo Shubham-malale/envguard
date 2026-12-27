@@ -4,7 +4,7 @@ Use this when every key in a shared template is mandatory. If you have optional 
 
 ## Install from source
 
-Sync is in the main branch. The 0.3.4 package on PyPI predates this command. In a dedicated Python 3.10+ virtual environment, run the following.
+Sync requires EnvGuard 0.4.0 or newer. In a dedicated Python 3.10+ virtual environment, run the following.
 
 ~~~sh
 git clone https://github.com/Shubham-malale/envguard.git
