@@ -4,6 +4,8 @@ All notable changes to EnvGuard are documented in this file.
 
 ## [Unreleased]
 
+- Added an editable browser demo and downloadable CLI-tested starter pairs for Web APIs, queue workers and Vite frontends.
+
 - Added `envguard sync` to preview configuration drift and append missing key names locally. It never imports example values and reports empty settings until they are filled.
 
 - Accept shell-style `export KEY=value` lines across the GitHub Action, Matrix and VS Code when explicitly enabled. Strict duplicate detection still covers mixed forms.
