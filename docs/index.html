@@ -65,8 +65,9 @@ API_URL=https://example.org</textarea>
 python -m envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
         <details><summary>Already have a .env.example?</summary>
           <p>Use a placeholder-only example. Generate a schema, then review its types and required keys before checking your local .env.</p>
-          <pre>envguard init --infer --strict
-envguard validate --strict --fail-on-extra</pre>
+          <pre>python -m envguard init --infer --strict</pre>
+          <p>Review .env.schema.json first. When your private .env is ready, run the validation in the same directory.</p>
+          <pre>python -m envguard validate --strict --fail-on-extra</pre>
         </details>
       </div>
     </section>
@@ -132,6 +133,7 @@ python -m envguard sync --example demo.env --env .env.sync-demo</pre>
       </div>
       <details id="local" open><summary>Test before pushing</summary>
         <p>After installing the CLI, run this from your repository root. Add an unexpected key to the dummy fixture to see exit 1, then remove it for exit 0.</p>
+        <div class="codehead"><strong>Terminal</strong><button data-copy="local-command">Copy local command</button></div>
         <pre id="local-command">python -m envguard validate --env demo.env --schema schema.json --strict --fail-on-extra --json</pre>
       </details>
       <a href="https://github.com/marketplace/actions/envguard-dotenv-validation">GitHub Marketplace ↗</a>

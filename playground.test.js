@@ -19,8 +19,16 @@ test("the workflow selector keeps the local command and CI inputs aligned", () =
     assert.ok(workflow.includes("file: '" + file + "'"));
     assert.ok(workflow.includes("reference: '" + ref + "'"));
     assert.ok(workflow.includes("fail-on-extra: 'true'"));
-    assert.equal(local, ["envguard", mode, "--env", file, flag, ref, "--strict", "--fail-on-extra", "--json"].join(" "));
+    assert.equal(local, ["python", "-m", "envguard", mode, "--env", file, flag, ref, "--strict", "--fail-on-extra", "--json"].join(" "));
   }
+});
+
+test("the printed recipe agrees with the command before JavaScript initializes", () => {
+  const template = html.split('<pre id="workflow">')[1].split("</pre>")[0];
+  const initial = html.split('<pre id="local-command">')[1].split("</pre>")[0];
+  assert.equal(setupFor(template,"starter").local, initial);
+  assert.ok(html.includes('data-copy="local-command"'));
+  assert.doesNotMatch(html, /(?:<pre[^>]*>|\n)envguard (?:init|diff|validate|sync) /);
 });
 
 test("missing keys need an explicit fill after the blank is added", () => {
